@@ -377,6 +377,31 @@ describe('attachments and reply headers (CR-146)', () => {
         await expect(sender.send({ ...MESSAGE, headers: { 'X-Pratica': 'p42' } })).resolves.toEqual({ id: 'r-1' });
     });
 
+    it('sends the unsubscribe of the sender (List-Unsubscribe, List-Unsubscribe-Post) with each provider', async () => {
+        const UNSUBSCRIBE = { 'List-Unsubscribe': '<mailto:sales@acme.it?subject=unsubscribe>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
+        const resend = fakeFetch([[RESEND_EMAIL_URL, () => ({ body: { id: 'r-1' } })]]);
+        await new ResendEmailSender({ apiKey: 'k', fetch: resend.http }).send({ ...MESSAGE, headers: UNSUBSCRIBE });
+        expect(body(resend.calls[0]).headers).toEqual(UNSUBSCRIBE);
+        const brevo = fakeFetch([[BREVO_EMAIL_URL, () => ({ body: { messageId: 'b-1' } })]]);
+        await new BrevoEmailSender({ apiKey: 'k', fetch: brevo.http }).send({ ...MESSAGE, headers: UNSUBSCRIBE });
+        expect(body(brevo.calls[0]).headers).toEqual(UNSUBSCRIBE);
+        const gmail = fakeFetch([
+            [TOKEN_URL, () => ({ body: { access_token: 'a' } })],
+            [`${GMAIL}/messages/send`, () => ({ body: { id: 'g-1', threadId: 't-1' } })],
+        ]);
+        await new GmailEmailSender({ auth: SERVER_AUTH, fetch: gmail.http }).send({ ...MESSAGE, headers: UNSUBSCRIBE });
+        const raw = fromBase64Url(body(gmail.calls[1]).raw);
+        expect(raw).toContain('List-Unsubscribe: <mailto:sales@acme.it?subject=unsubscribe>');
+        expect(raw).toContain('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+    });
+
+    it('still refuses an unsubscribe value with a line break, and a list header other than the unsubscribe', async () => {
+        const { http } = fakeFetch([[BREVO_EMAIL_URL, () => ({ body: { messageId: 'b-1' } })]]);
+        const sender = new BrevoEmailSender({ apiKey: 'k', fetch: http });
+        await expect(sender.send({ ...MESSAGE, headers: { 'List-Unsubscribe': '<mailto:a@b.it>\r\nBcc: x@y.it' } })).rejects.toMatchObject({ code: 'invalid-message' });
+        await expect(sender.send({ ...MESSAGE, headers: { 'List-Id': 'news.acme.it' } })).rejects.toMatchObject({ code: 'invalid-message' });
+    });
+
     it('Gmail reads the Message-ID, In-Reply-To and References of a message', async () => {
         const reply = gmailMessage('m9', { payload: { mimeType: 'text/plain', body: { data: base64Url('Ok') }, headers: [
             { name: 'From', value: 'ada@example.com' }, { name: 'Subject', value: 'Re: [Pratica P-42] Documenti' },

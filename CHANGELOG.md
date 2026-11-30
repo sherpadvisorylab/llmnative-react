@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-11-30
+
+### Added
+- The email senders (Resend, Brevo, Gmail) accept the headers `List-Unsubscribe` and `List-Unsubscribe-Post`
+  (the unsubscribe of the sender, RFC 2369 and one-click RFC 8058), besides those of a reply and the `X-` ones of the
+  app. Every other header, and a value with a line break, is still refused (`invalid-message`). A provider that adds
+  its own unsubscribe (Brevo, for one) may replace the one given.
+
 ## [3.22.0] - 2026-11-28
 
 ### Added

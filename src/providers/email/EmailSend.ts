@@ -35,8 +35,10 @@ export interface EmailSendParams {
     /** CR-146 — files sent with the message. */
     attachments?: EmailAttachment[];
     /**
-     * CR-146 — headers to add: `Message-ID`, `In-Reply-To`, `References` (a reply recognised by its client) or an
+     * CR-146 — headers to add: `Message-ID`, `In-Reply-To`, `References` (a reply recognised by its client),
+     * `List-Unsubscribe` and `List-Unsubscribe-Post` (the unsubscribe of the sender, RFC 2369 and RFC 8058) or an
      * `X-` header of the app. A name outside these, or a value with a line break, is refused (`invalid-message`).
+     * A provider that adds its own unsubscribe (Brevo, for one) may replace the one given here.
      */
     headers?: Record<string, string>;
 }
@@ -103,7 +105,10 @@ export function prepareEmail(provider: string, params: EmailSendParams, defaultF
     };
 }
 
-/** The headers a message may add besides the `X-` ones of the app: those of a reply. */
-const HEADER_PERMESSI = new Set(['message-id', 'in-reply-to', 'references']);
+/**
+ * The headers a message may add besides the `X-` ones of the app: those of a reply, and the unsubscribe of the
+ * sender (RFC 2369, one-click RFC 8058). A provider that adds its own unsubscribe may still replace them.
+ */
+const HEADER_PERMESSI = new Set(['message-id', 'in-reply-to', 'references', 'list-unsubscribe', 'list-unsubscribe-post']);
 
 export type PreparedEmail = ReturnType<typeof prepareEmail>;
