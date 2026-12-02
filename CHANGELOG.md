@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-02
+
+### Added
+- CR-158 (#139): `TabGroup` groups the tabs of a `Tab`. In the vertical layouts (`left`, `right`) its `label` heads
+  its tabs; a group without one (or tabs outside a group) has no heading. Where the tabs run in a row (horizontal
+  layouts, narrow screens) the groups are split by a divider. Indexes run across the groups (`defaultIndex`,
+  `onChange`). Theme `Tab.groupLabelClassName`.
+- CR-159 (#140): `DropdownSection`, a section of a menu with a sticky heading and an optional `aside`; nested
+  sections stack their headings, the second level right below the first. Theme `Dropdown.sectionHeaderClass`.
+
+### Changed
+- CR-159: the `header` and the `footer` of a `Dropdown` stay in place and only the body scrolls (as the doc of
+  `header` promised). `AsyncDropdown` groups are `DropdownSection`s; its search no longer needs to be sticky.
+
 ## [3.23.0] - 2026-11-30
 
 ### Added

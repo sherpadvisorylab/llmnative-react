@@ -298,6 +298,7 @@ export const components: Theme = {
         menuHeaderClass: 'text-muted-foreground/70',
         menuItemClass: '',
         menuDividerClass: 'bg-border/60',
+        sectionHeaderClass: '',
         headerClassName: '',
         footerClassName: '',
         Menu: {
@@ -502,6 +503,7 @@ export const components: Theme = {
         triggerClassName: '',
         activeTriggerClassName: '',
         inactiveTriggerClassName: '',
+        groupLabelClassName: '',
         motion: {
             enter: 'fadeUp',
         },

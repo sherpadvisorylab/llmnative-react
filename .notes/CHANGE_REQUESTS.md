@@ -160,6 +160,68 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-159 — Dropdown con header e footer fissi e sezioni sticky a due livelli (`DropdownSection`)
+
+**Stato:** ✅ done (3.24.0)
+**Issue:** [#140](https://github.com/sherpadvisorylab/llmnative-react/issues/140)
+**Priorità:** Media
+**Dipende da:** CR-136, CR-137
+
+### Motivazione
+Emersa il 2/12/2026 dal selettore di modello ed effort del pannello di Agentico (chat, progetti, agenti): un menu con
+le fonti (runner, Cloud, abbonamenti), sotto ciascuna i provider, sotto i modelli; in fondo l'effort, sempre visibile.
+`Dropdown` scorreva tutto insieme: `header` e `footer` scorrevano con le voci e `DropdownHeader` non restava fermo.
+
+### Scope
+- `Dropdown`: menu in colonna, `header` e `footer` fissi, scorre solo il corpo (`data-dropdown-body`).
+- `DropdownSection` (`label`, `aside?`, `ariaLabel?`, classi): intestazione sticky; le sezioni annidate si impilano
+  (contesto con la profondità e l'altezza misurata delle intestazioni sopra), `role="group"`.
+- `AsyncDropdown` con `getItemGroup` usa `DropdownSection`; la misura della ricerca è tolta.
+- Tema `Dropdown.sectionHeaderClass`; docs `llms-full.txt`; showcase (Dropdown, 6 lingue).
+
+### Criteri di accettazione
+- [x] AC1: in un menu lungo il piede resta visibile e le intestazioni di due livelli restano ferme scorrendo.
+- [x] AC2: `AsyncDropdown`, `DropdownSelect` e il picker di `Chatbot` invariati per chi li usa; nessuna regressione.
+- [x] AC3: release minor.
+
+### Verifica
+`tests/unit/components/Dropdown.test.tsx` (2 nuovi: header e footer fuori dal corpo che scorre; intestazioni annidate
+impilate con `top` e `z-index`); Chatbot, DropdownSelect e AsyncDropdown invariati. Suite intera 106 file / 1208 test.
+Verifica visiva nello showcase a 1280 px (menu con due livelli e piede dell'effort, scorrimento a metà e in fondo).
+
+---
+
+## CR-158 — Tab a gruppi: `TabGroup` per le schede verticali
+
+**Stato:** ✅ done (3.24.0)
+**Issue:** [#139](https://github.com/sherpadvisorylab/llmnative-react/issues/139)
+**Priorità:** Media
+**Dipende da:** CR-093
+
+### Motivazione
+Emersa il 2/12/2026 dal pannello di Agentico: il menu delle impostazioni è a gruppi (una prima parte senza
+intestazione, poi *Workspace · organizzazione*, poi *App*). `Tab` con `layout="left"` faceva le schede verticali ma
+senza gruppi; i gruppi c'erano solo in `SideNav`, la barra laterale dell'app.
+
+### Scope
+- `TabGroup` (`label?`, `ariaLabel?`, figli `TabItem`); `TabItem` fuori da un gruppo formano gruppi senza intestazione.
+- Layout verticali: intestazione sopra le schede del gruppo; in fila (orizzontali, schermo stretto) un divisore.
+- Indici continui fra i gruppi; `role="group"` con `aria-label`.
+- Solo classi di breakpoint dove cambia il display (nessuna classe base con il suo override), perché un'app che carica
+  il suo Tailwind dopo il CSS del framework vincerebbe con la classe base.
+- Tema `Tab.groupLabelClassName`; docs `llms-full.txt`; showcase (Tab, 6 lingue).
+
+### Criteri di accettazione
+- [x] AC1: un `Tab` con `layout="left"` mostra le schede in gruppi, il primo senza intestazione.
+- [x] AC2: indici, selezione e `onChange` uguali a un `Tab` senza gruppi; nessuna regressione.
+- [x] AC3: release minor.
+
+### Verifica
+`tests/unit/components/Tab.test.tsx` (2 nuovi: gruppi con intestazione e indici continui, `defaultIndex` su un gruppo e
+nessuna intestazione in orizzontale). Suite intera 106 file / 1208 test. Verifica visiva nello showcase a 1280 px.
+
+---
+
 ## CR-157 — Connessioni a box: `ConnectionBoard` e `ConnectionList`, le stesse per il Cloud e per il runner
 
 **Stato:** ✅ done (3.22.0)

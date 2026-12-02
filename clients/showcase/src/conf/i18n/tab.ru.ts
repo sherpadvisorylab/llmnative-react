@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Navegaciya po vkladkam s pyatyu variantami raspolozheniya. V zavisimosti ot pozicii komponent renderit klassicheskie vkladki s podcherkivaniem ili pill-variant.',
             },
             examples: {
+                groups: {
+                    title: 'Группы вкладок',
+                    description: 'TabGroup объединяет вкладки меню настроек под заголовком: в вертикальных раскладках заголовок стоит над своими вкладками, у первой группы его может не быть, а индексы идут сквозь группы.',
+                },
                 layouts: {
                     title: 'Polozheniya layout',
                     description: 'Sravnite dostupnye varianty raspolozheniya, chtoby podobrat podkhodyashchuyu strukturu dlya razdelov stranicy, ekranov nastroek ili vspomogatelnykh predstavleniy.',
@@ -41,6 +45,12 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                groupOverview: 'Обзор',
+                groupWorkspace: 'Рабочее пространство',
+                groupConnections: 'Подключения',
+                groupMemory: 'Память',
+                groupApp: 'Приложение',
+                groupTools: 'Инструменты',
                 general: 'Obshchie',
                 advanced: 'Rasshirennye',
                 permissions: 'Prava dostupa',

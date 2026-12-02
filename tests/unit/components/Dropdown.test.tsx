@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { I18nProvider } from '../../../src/I18n';
-import { AsyncDropdown, Dropdown, DropdownItem } from '../../../src/components/blocks/Dropdown';
+import { AsyncDropdown, Dropdown, DropdownItem, DropdownSection } from '../../../src/components/blocks/Dropdown';
 
 const renderWithI18n = (ui: React.ReactElement) => render(ui, { wrapper: I18nProvider });
 
@@ -250,5 +250,50 @@ describe('AsyncDropdown', () => {
         const menu = screen.getByRole('menu');
         fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
         await waitFor(() => expect(menu).toHaveAttribute('aria-hidden', 'true'));
+    });
+});
+
+describe('Dropdown sections, fixed header and footer (CR-159)', () => {
+    it('keeps the header and the footer out of the scrolling body', () => {
+        render(
+            <Dropdown staticOpen header="Model" footer={<span>Effort</span>}>
+                <DropdownItem>gpt-5</DropdownItem>
+            </Dropdown>
+        );
+        const body = screen.getByText('gpt-5').closest('[data-dropdown-body]') as HTMLElement;
+        expect(body).toHaveClass('overflow-y-auto');
+        expect(body).not.toContainElement(screen.getByText('Model'));
+        expect(body).not.toContainElement(screen.getByText('Effort'));
+        expect(screen.getByRole('menu')).toHaveClass('flex', 'flex-col', 'overflow-hidden');
+    });
+
+    it('stacks the sticky headings of nested sections: the second level right below the first', () => {
+        const heights = { 1: 28, 2: 22 } as Record<string, number>;
+        const spy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+            return heights[this.dataset.depth ?? ''] ?? 0;
+        });
+        try {
+            render(
+                <Dropdown staticOpen>
+                    <DropdownSection label="Runner A" aside={<span>default</span>}>
+                        <DropdownSection label="opencode">
+                            <DropdownItem>deepseek</DropdownItem>
+                        </DropdownSection>
+                    </DropdownSection>
+                </Dropdown>
+            );
+            const first = screen.getByText('Runner A').closest('[data-depth]') as HTMLElement;
+            const second = screen.getByText('opencode') as HTMLElement;
+            expect(first).toHaveClass('sticky');
+            expect(first.style.top).toBe('-4px');
+            expect(first).toContainElement(screen.getByText('default'));
+            expect(second).toHaveClass('sticky');
+            expect(second.dataset.depth).toBe('2');
+            expect(second.style.top).toBe('24px');
+            expect(Number(first.style.zIndex)).toBeGreaterThan(Number(second.style.zIndex));
+            expect(screen.getByRole('group', { name: 'Runner A' })).toContainElement(screen.getByRole('group', { name: 'opencode' }));
+        } finally {
+            spy.mockRestore();
+        }
     });
 });

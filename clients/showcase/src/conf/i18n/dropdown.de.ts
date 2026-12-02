@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Zusammengesetztes Dropdown-Menue mit Trigger, Badge, Header, Footer und Item-Helpern.',
             },
             sections: {
+                sectionsFooter: {
+                    title: 'Abschnitte und fester Fußbereich',
+                    description: 'DropdownSection teilt ein Menü in Abschnitte mit fixierter Überschrift; verschachtelte Abschnitte stapeln ihre Überschriften, sodass eine Quelle und ihr Anbieter beim Scrollen sichtbar bleiben. Kopf- und Fußbereich bleiben stehen: nur der Inhalt scrollt.',
+                },
                 actionMenu: {
                     title: 'Aktionsmenue',
                     description: 'Nutze DropdownItem fur Befehle. Interne Klicks lassen das Dropdown standardmaBig offen; ein Klick auBerhalb oder auf den Trigger schlieBt es.',
@@ -42,6 +46,9 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                sectionModel: 'Modell',
+                sectionDefault: 'Standard',
+                sectionEffort: 'Aufwand',
                 archive: 'Archivieren',
                 emptyStateNoItems: 'Keine Dropdown-Eintrage',
                 actions: 'Aktionen',

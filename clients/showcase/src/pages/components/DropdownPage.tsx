@@ -1,5 +1,5 @@
 import React from 'react';
-import { DataProvider, Dropdown, DropdownDivider, DropdownHeader, DropdownItem, MockDataProvider, useDataProvider } from '@llmnative/react';
+import { Badge, DataProvider, Dropdown, DropdownDivider, DropdownHeader, DropdownItem, DropdownSection, MockDataProvider, useDataProvider } from '@llmnative/react';
 import PageLayout from '../../showcase/page';
 import Section from '../../docs-kit/page/Section';
 import PropDocsTable from '../../docs-kit/docs/PropDocsTable';
@@ -478,6 +478,40 @@ function DropdownItemsFromMock({ path }) {
     >
         {chat.title}
     </DropdownItem>
+</Dropdown>`}
+            />
+
+            <Section
+                title={t.sections.sectionsFooter.title}
+                description={t.sections.sectionsFooter.description}
+                preview={
+                    <Dropdown
+                        staticOpen
+                        header={t.labels.sectionModel}
+                        menuClassName="max-h-80 w-72"
+                        footer={<div className="flex gap-1 p-2 text-xs">{['low', 'medium', 'high'].map((level) => <button key={level} type="button" className="rounded-md px-2 py-1 hover:bg-accent">{level}</button>)}<span className="ml-auto self-center text-muted-foreground">{t.labels.sectionEffort}</span></div>}
+                    >
+                        {['Runner A', 'Cloud'].map((source) => (
+                            <DropdownSection key={source} label={source} aside={source === 'Runner A' ? <Badge variant="secondary">{t.labels.sectionDefault}</Badge> : undefined}>
+                                {['opencode', 'claude-code'].map((harness) => (
+                                    <DropdownSection key={harness} label={harness}>
+                                        {['deepseek-v4', 'kimi-k3', 'glm-5', 'qwen-4-coder'].map((model) => (
+                                            <DropdownItem key={model} onClick={() => undefined}>{model}</DropdownItem>
+                                        ))}
+                                    </DropdownSection>
+                                ))}
+                            </DropdownSection>
+                        ))}
+                    </Dropdown>
+                }
+                code={`import { Dropdown, DropdownItem, DropdownSection } from '@llmnative/react';
+
+<Dropdown trigger="deepseek-v4 · high" header="Model" footer={<EffortPicker />}>
+    <DropdownSection label="Runner A" aside={<Badge>default</Badge>}>
+        <DropdownSection label="opencode">
+            <DropdownItem onClick={() => pick('deepseek-v4')}>deepseek-v4</DropdownItem>
+        </DropdownSection>
+    </DropdownSection>
 </Dropdown>`}
             />
 

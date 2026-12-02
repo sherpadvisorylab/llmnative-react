@@ -15,6 +15,16 @@ interface TabItemProps {
     children: React.ReactNode;
 }
 
+/** Props for a `<TabGroup>`: a group of `<TabItem>`s inside a `<Tab>` (CR-158). */
+interface TabGroupProps {
+    /** Heading of the group; without it the group has none (e.g. the first one). */
+    label?: React.ReactNode;
+    /** Accessible name of the group when `label` is not a string. */
+    ariaLabel?: string;
+    /** The `<TabItem>`s of the group. */
+    children: React.ReactNode;
+}
+
 interface TabLayoutProps {
     menu: React.ReactNode;
     content: React.ReactNode;
@@ -174,6 +184,36 @@ export const TabLayouts: Record<TabPosition, (props: TabLayoutProps) => React.Re
 
 export const TabItem: React.FC<TabItemProps> = () => null;
 
+/**
+ * A group of tabs (CR-158). In the vertical layouts (`left`, `right`) its `label` heads its tabs; where the tabs run in a
+ * row (horizontal layouts, narrow screens) the groups are split by a divider. Tab indexes run across the groups.
+ */
+export const TabGroup: React.FC<TabGroupProps> = () => null;
+
+type TabEntry = { item: ReactElement<TabItemProps>; index: number };
+type TabSection = { label?: React.ReactNode; ariaLabel?: string; entries: TabEntry[] };
+
+/** The tabs in their groups, indexed in order; `TabItem`s outside a group form groups without a heading. */
+function tabSections(children: React.ReactNode): TabSection[] {
+    const sections: TabSection[] = [];
+    let index = 0;
+    let loose: TabSection | undefined;
+    const isItem = (child: unknown): child is ReactElement<TabItemProps> => React.isValidElement(child) && child.type === TabItem;
+    for (const child of Children.toArray(children)) {
+        if (isItem(child)) {
+            if (!loose) sections.push(loose = { entries: [] });
+            loose.entries.push({ item: child, index: index++ });
+            continue;
+        }
+        loose = undefined;
+        if (React.isValidElement<TabGroupProps>(child) && child.type === TabGroup) {
+            const entries = Children.toArray(child.props.children).filter(isItem).map((item) => ({ item, index: index++ }));
+            if (entries.length) sections.push({ label: child.props.label, ariaLabel: child.props.ariaLabel, entries });
+        }
+    }
+    return sections;
+}
+
 const TabPane = ({
     children,
     motion,
@@ -211,10 +251,10 @@ const Tab: React.FC<TabProps> = ({
         onChange?.(index);
     };
 
-    const items = Children.toArray(children)
-        .filter((child): child is ReactElement<TabItemProps> =>
-            React.isValidElement(child) && child.type === TabItem
-        );
+    const sections = useMemo(() => tabSections(children), [children]);
+    const items = sections.flatMap((section) => section.entries.map((entry) => entry.item));
+    const grouped = sections.length > 1 || sections.some((section) => section.label !== undefined);
+    const vertical = layout === "left" || layout === "right";
 
     const config = useMemo(() => getTabLayoutConfig(layout), [layout]);
     const TabLayout = TabLayouts[layout];
@@ -227,19 +267,49 @@ const Tab: React.FC<TabProps> = ({
                 <TabLayout
                     menuClassName={menuClassName}
                     contentClassName={contentClassName}
-                    menu={items.map((item, index) => (
-                        <div key={index} className={cn(config.itemClassName, theme.Tab.itemClassName)}>
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected={index === active}
-                                onClick={() => handleTabClick(index)}
-                                className={getTabTriggerClassName(layout, index === active)}
+                    menu={sections.map((section, sectionIndex) => {
+                        const tabs = section.entries.map(({ item, index }) => (
+                            <div key={index} className={cn(config.itemClassName, theme.Tab.itemClassName)}>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={index === active}
+                                    onClick={() => handleTabClick(index)}
+                                    className={getTabTriggerClassName(layout, index === active)}
+                                >
+                                    {item.props.label}
+                                </button>
+                            </div>
+                        ));
+                        if (!grouped) return tabs;
+                        const name = section.ariaLabel ?? (typeof section.label === 'string' ? section.label : undefined);
+                        return (
+                            <div
+                                key={`group-${sectionIndex}`}
+                                role="group"
+                                aria-label={name}
+                                // Only breakpoint classes where the display changes, never a base class plus its override:
+                                // an app that loads its own Tailwind after the framework would win with its base class.
+                                className={cn(
+                                    vertical ? "max-md:contents md:flex md:w-full md:flex-col md:gap-2" : "contents",
+                                    vertical && sectionIndex > 0 && "md:mt-3",
+                                )}
                             >
-                                {item.props.label}
-                            </button>
-                        </div>
-                    ))}
+                                {sectionIndex > 0 && (
+                                    <span aria-hidden="true" className={cn("w-px shrink-0 self-stretch bg-border/70", vertical && "md:hidden")} />
+                                )}
+                                {section.label !== undefined && vertical && (
+                                    <div
+                                        role="presentation"
+                                        className={cn("px-3 pb-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground max-md:hidden", theme.Tab.groupLabelClassName)}
+                                    >
+                                        {section.label}
+                                    </div>
+                                )}
+                                {tabs}
+                            </div>
+                        );
+                    })}
                     content={
                         <TabPane key={active} motion={motion}>
                             {items[active]?.props?.children}

@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Zu he shi dropdown menu, bao han trigger, badge, header, footer he item helper.',
             },
             sections: {
+                sectionsFooter: {
+                    title: '分区与固定页脚',
+                    description: 'DropdownSection 将菜单分成带吸顶标题的分区；嵌套分区会叠放标题，因此列表滚动时来源及其提供方保持可见。页眉和页脚保持不动，只有主体滚动。',
+                },
                 actionMenu: {
                     title: 'Cao zuo cai dan',
                     description: 'Shi yong DropdownItem biao shi ming ling. Mo ren qing kuang xia, nei bu dian ji bu hui guan bi dropdown; dian ji wai bu huo trigger hui guan bi ta.',
@@ -42,6 +46,9 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                sectionModel: '模型',
+                sectionDefault: '默认',
+                sectionEffort: '推理强度',
                 archive: 'Gui dang',
                 emptyStateNoItems: 'Mei you dropdown item',
                 actions: 'Actions',

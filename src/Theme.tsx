@@ -302,6 +302,8 @@ export interface ThemeConfig {
         menuHeaderClass?: string;
         menuItemClass?: string;
         menuDividerClass?: string;
+        /** Heading of a `DropdownSection` (CR-159). */
+        sectionHeaderClass?: string;
         headerClassName?: string;
         footerClassName?: string;
         Menu?: MenuTheme;
@@ -419,6 +421,8 @@ export interface ThemeConfig {
         triggerClassName?: string;
         activeTriggerClassName?: string;
         inactiveTriggerClassName?: string;
+        /** Heading of a `TabGroup` in the vertical layouts (CR-158). */
+        groupLabelClassName?: string;
         motion?: {
             enter?: MotionReference;
         };

@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Tanqol tab bidعم khams mawadi layout mukhtalifa. Hasab al mawdi, yutam عرض tabs taqlidiyya ma underline aw pill layout.',
             },
             examples: {
+                groups: {
+                    title: 'علامات تبويب مجمّعة',
+                    description: 'يجمع TabGroup علامات تبويب قائمة الإعدادات تحت عنوان: في التخطيطات العمودية يكون العنوان فوق علاماته، ويمكن أن تكون المجموعة الأولى بلا عنوان، وتستمر الفهارس عبر المجموعات.',
+                },
                 layouts: {
                     title: 'Mawaqi al layout',
                     description: 'Qarin bayn mawaqi al tanqol al mutaha li ikhtiyar al binya al anسب li aqsam al safha aw shashat al iedadat aw al ruya al musanida.',
@@ -41,6 +45,12 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                groupOverview: 'نظرة عامة',
+                groupWorkspace: 'مساحة العمل',
+                groupConnections: 'الاتصالات',
+                groupMemory: 'الذاكرة',
+                groupApp: 'التطبيق',
+                groupTools: 'الأدوات',
                 general: 'General',
                 advanced: 'Advanced',
                 permissions: 'Permissions',

@@ -1003,6 +1003,24 @@ import { Tab, TabItem } from '@llmnative/react'
 `layout`: `'default' | 'top' | 'left' | 'right' | 'bottom'`
 Le schede sono `<TabItem>`, export separato: `Tab.Item` non esiste.
 
+Gruppi (CR-158): `<TabGroup label?>` raccoglie le sue `<TabItem>`. Nei layout verticali (`left`, `right`) l'intestazione
+sta sopra le schede del gruppo; un gruppo senza `label` (o le `TabItem` fuori da un gruppo) non ha intestazione, come la
+prima voce di un menu di impostazioni. Dove le schede scorrono in fila (layout orizzontali, schermo stretto) i gruppi
+sono separati da un divisore. Gli indici proseguono fra i gruppi: `defaultIndex` e `onChange` contano tutte le schede.
+`ariaLabel` dà il nome al gruppo quando `label` non è un testo; tema `Tab.groupLabelClassName`.
+```tsx
+<Tab layout="left">
+  <TabItem label="Panoramica">…</TabItem>
+  <TabGroup label="Workspace · acme">
+    <TabItem label="Connessioni">…</TabItem>
+    <TabItem label="Memoria">…</TabItem>
+  </TabGroup>
+  <TabGroup label="App">
+    <TabItem label="Strumenti">…</TabItem>
+  </TabGroup>
+</Tab>
+```
+
 ### Image
 ```tsx
 <Image src="..." fit="cover" position="center" width={400} height={300} />
@@ -1089,6 +1107,23 @@ salvo `closeOnClick`.
   actions={[{ icon: 'archive', label: 'Archivia', onClick: () => archive(chat) }]}>
   {chat.title}
 </DropdownItem>
+```
+
+`header` e `footer` restano fermi e scorre solo il corpo del menu (CR-159): un piede con delle scelte (es. l'effort
+di un selettore di modello) resta sempre visibile. `DropdownSection` divide il corpo in sezioni con l'intestazione
+sticky; le sezioni annidate impilano le intestazioni (il secondo livello sotto il primo, misurato), così due livelli
+restano visibili mentre la lista scorre. `aside` mette un contenuto a destra dell'intestazione, `ariaLabel` il nome
+del gruppo quando `label` non è un testo; tema `Dropdown.sectionHeaderClass`.
+
+```tsx
+<Dropdown trigger="deepseek-v4 · high" header="Modello" footer={<EffortPicker />} placement="auto">
+  <DropdownSection label="Runner A" aside={<Badge>predefinito</Badge>}>
+    <DropdownSection label="opencode">
+      <DropdownItem onClick={() => pick('runner-a', 'opencode', 'deepseek-v4')}>deepseek-v4</DropdownItem>
+    </DropdownSection>
+  </DropdownSection>
+  <DropdownSection label="Cloud">…</DropdownSection>
+</Dropdown>
 ```
 
 Per elenchi caricati dinamicamente usare `AsyncDropdown`: gestisce ricerca con debounce,

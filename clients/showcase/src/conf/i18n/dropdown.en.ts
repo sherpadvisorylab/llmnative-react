@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Composed dropdown menu with toggle, badge, header, footer and item helpers.',
             },
             sections: {
+                sectionsFooter: {
+                    title: 'Sections and fixed footer',
+                    description: 'DropdownSection gives a menu sections with a sticky heading; nested sections stack their headings, so a source and its provider stay visible while the list scrolls. The header and the footer stay in place: only the body scrolls.',
+                },
                 actionMenu: {
                     title: 'Action menu',
                     description: 'Use DropdownItem for commands. Internal clicks keep the dropdown open by default; clicking outside or toggling the button closes it.',
@@ -42,6 +46,9 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                sectionModel: 'Model',
+                sectionDefault: 'default',
+                sectionEffort: 'Effort',
                 archive: 'Archive',
                 emptyStateNoItems: 'No dropdown items',
                 actions: 'Actions',

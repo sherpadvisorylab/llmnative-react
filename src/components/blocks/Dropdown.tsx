@@ -128,6 +128,14 @@ interface DropdownSelectionContextValue {
 
 const DropdownSelectionContext = React.createContext<DropdownSelectionContextValue | null>(null);
 
+/** Where the headings of the enclosing sections end, so a nested section sticks below them (CR-159). */
+interface DropdownSectionContextValue {
+    depth: number;
+    top: number;
+}
+const ROOT_SECTION: DropdownSectionContextValue = { depth: 0, top: 0 };
+const DropdownSectionContext = React.createContext<DropdownSectionContextValue>(ROOT_SECTION);
+
 export const Dropdown = ({
                              children,
                              trigger,
@@ -269,7 +277,7 @@ export const Dropdown = ({
              role="menu"
              aria-hidden={!open}
              className={cn(
-                 "min-w-56 overflow-y-auto rounded-xl border border-border/60 bg-popover/95 p-1 text-popover-foreground shadow-xl shadow-black/5 outline-none backdrop-blur supports-[backdrop-filter]:bg-popover/90 dark:shadow-black/20",
+                 "flex min-w-56 flex-col overflow-hidden rounded-xl border border-border/60 bg-popover/95 text-popover-foreground shadow-xl shadow-black/5 outline-none backdrop-blur supports-[backdrop-filter]:bg-popover/90 dark:shadow-black/20",
                  staticOpen ? "relative" : strategy === 'absolute' ? `absolute z-[200] ${absolutePlacementClass} ${absolutePositionClass}` : "fixed z-[200]",
                  menuClassName || theme.Dropdown.menuClassName
              )}
@@ -288,13 +296,18 @@ export const Dropdown = ({
                  e.stopPropagation();
              }}
         >
-            {header && <div className={cn("px-2 py-1.5 text-sm font-semibold", headerClassName || theme.Dropdown.headerClassName)}>
+            {/* CR-159: the header and the footer stay in place, only the body scrolls. */}
+            {header && <div className={cn("shrink-0 px-3 pt-2 text-sm font-semibold", headerClassName || theme.Dropdown.headerClassName)}>
                 {header}
-                <DropdownDivider />
+                <DropdownDivider className="-mx-3 mb-0 mt-1.5" />
             </div>}
-            {children}
-            {footer && <div className={(footerClassName || theme.Dropdown.footerClassName)}>
-                <DropdownDivider />
+            <div data-dropdown-body="" className="min-h-0 flex-1 overflow-y-auto p-1">
+                <DropdownSectionContext.Provider value={ROOT_SECTION}>
+                    {children}
+                </DropdownSectionContext.Provider>
+            </div>
+            {footer && <div className={cn("shrink-0", footerClassName || theme.Dropdown.footerClassName)}>
+                <DropdownDivider className="mx-0 mt-0" />
                 {footer}
             </div>}
         </div>
@@ -353,10 +366,8 @@ export function AsyncDropdown<TItem>({
     ...dropdownProps
 }: AsyncDropdownProps<TItem>) {
     const common = useI18n('common');
-    // The search stays on top while the list scrolls; the headers of the groups stick right below it.
-    const searchRef = React.useRef<HTMLDivElement | null>(null);
+    // The search is in the header of the menu, which stays in place (CR-159); the groups stick at the top of the body.
     const inputRef = React.useRef<HTMLInputElement | null>(null);
-    const [searchHeight, setSearchHeight] = React.useState(0);
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
     const [query, setQuery] = React.useState('');
     const [items, setItems] = React.useState<TItem[]>([]);
@@ -406,20 +417,6 @@ export function AsyncDropdown<TItem>({
         return () => timers.forEach((timer) => window.clearTimeout(timer));
     }, [open, staticOpen]);
 
-    React.useLayoutEffect(() => {
-        if (!open || !getItemGroup) return;
-        const element = searchRef.current;
-        if (!element) return;
-        // The whole header of the menu (the search and its divider): the groups stick below it.
-        const header = element.parentElement ?? element;
-        const measure = () => setSearchHeight(header.offsetHeight);
-        measure();
-        if (typeof ResizeObserver === 'undefined') return;
-        const observer = new ResizeObserver(measure);
-        observer.observe(header);
-        return () => observer.disconnect();
-    }, [open, getItemGroup]);
-
     /** The items in their groups, in the order each group first appears; ungrouped items first. */
     const groups = React.useMemo(() => {
         if (!getItemGroup) return null;
@@ -452,7 +449,7 @@ export function AsyncDropdown<TItem>({
             onOpenChange={setOpen}
             header={(
                 <>
-                    <div className="relative" ref={searchRef}>
+                    <div className="relative">
                         <Icon name="search" size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
                         <input
                             ref={inputRef}
@@ -466,7 +463,7 @@ export function AsyncDropdown<TItem>({
                     {header}
                 </>
             )}
-            headerClassName={cn('px-2 pt-2 pb-1.5', getItemGroup && 'sticky -top-1 z-20 -mx-1 bg-popover px-3', headerClassName)}
+            headerClassName={cn('px-3 pt-2', headerClassName)}
             footer={footer}
         >
             {loading ? (
@@ -489,21 +486,13 @@ export function AsyncDropdown<TItem>({
                     );
                 };
                 if (!groups) return items.map(row);
-                return groups.map(({ group, items: groupItems }) => (
-                    <div key={group ?? ''} role="group" aria-label={group}>
-                        {group !== undefined && (
-                            <div
-                                role="presentation"
-                                className="sticky z-10 -mx-1 border-b border-border/60 bg-popover px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
-                                // Right below the search, which sits at -4px (the padding of the menu).
-                                style={{ top: Math.max(0, searchHeight - 4) }}
-                            >
-                                {renderGroupHeader ? renderGroupHeader(group, groupItems) : group}
-                            </div>
-                        )}
-                        {groupItems.map(row)}
-                    </div>
-                ));
+                return groups.map(({ group, items: groupItems }) => group === undefined
+                    ? <React.Fragment key="">{groupItems.map(row)}</React.Fragment>
+                    : (
+                        <DropdownSection key={group} label={renderGroupHeader ? renderGroupHeader(group, groupItems) : group} ariaLabel={group}>
+                            {groupItems.map(row)}
+                        </DropdownSection>
+                    ));
             })()}
         </Dropdown>
     );
@@ -638,6 +627,70 @@ export const DropdownHeader = ({children, className}: DropdownHeaderProps) => {
         </div>
     );
 }
+
+/** Props of a `DropdownSection` (CR-159). */
+export interface DropdownSectionProps {
+    /** Heading of the section, sticky while its items scroll. */
+    label: React.ReactNode;
+    /** Content at the right of the heading (a badge, a count). */
+    aside?: React.ReactNode;
+    /** Accessible name of the section when `label` is not a string. */
+    ariaLabel?: string;
+    children: React.ReactNode;
+    className?: string;
+    headerClassName?: string;
+}
+
+/**
+ * A section of a menu with a sticky heading (CR-159). Sections nest: the heading of a nested section sticks right below
+ * the heading of its parent, so two levels stay visible together (e.g. a source and, below it, a provider).
+ */
+export const DropdownSection = ({ label, aside, ariaLabel, children, className, headerClassName }: DropdownSectionProps) => {
+    const theme = useTheme("dropdown");
+    const parent = React.useContext(DropdownSectionContext);
+    const headerRef = React.useRef<HTMLDivElement>(null);
+    const [height, setHeight] = React.useState(0);
+    const depth = parent.depth + 1;
+
+    React.useLayoutEffect(() => {
+        const element = headerRef.current;
+        if (!element) return;
+        const measure = () => setHeight(element.offsetHeight);
+        measure();
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, []);
+
+    const nested = React.useMemo(() => ({ depth, top: parent.top + height }), [depth, parent.top, height]);
+    const name = ariaLabel ?? (typeof label === 'string' ? label : undefined);
+
+    return (
+        <div role="group" aria-label={name} className={className}>
+            <div
+                ref={headerRef}
+                role="presentation"
+                data-depth={depth}
+                className={cn(
+                    "sticky -mx-1 flex items-center justify-between gap-2 bg-popover px-3",
+                    depth === 1
+                        ? "border-b border-border/60 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+                        : "py-1 pl-5 text-[11px] font-medium text-muted-foreground/80",
+                    theme.Dropdown.sectionHeaderClass,
+                    headerClassName,
+                )}
+                // The body has a 4px padding: a heading sticks at its edge, a nested one right below its parent.
+                style={{ top: parent.top - 4, zIndex: 20 - depth }}
+            >
+                {aside === undefined ? label : <><span className="min-w-0 truncate">{label}</span><span className="shrink-0">{aside}</span></>}
+            </div>
+            <DropdownSectionContext.Provider value={nested}>
+                {children}
+            </DropdownSectionContext.Provider>
+        </div>
+    );
+};
 
 export const DropdownDivider = ({className}: DropdownDividerProps) => {
     const theme = useTheme("dropdown");

@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Sostavnoe dropdown-menyu s trigger, badge, header, footer i helperami dlya item.',
             },
             sections: {
+                sectionsFooter: {
+                    title: 'Секции и закреплённый футер',
+                    description: 'DropdownSection делит меню на секции с липким заголовком; вложенные секции складывают заголовки стопкой, поэтому источник и его провайдер остаются видимыми при прокрутке. Шапка и футер остаются на месте: прокручивается только тело.',
+                },
                 actionMenu: {
                     title: 'Menyu deistvii',
                     description: 'Ispolzui DropdownItem dlya komand. Vnutrennie kliki po umolchaniyu ne zakryvayut dropdown; klik snauruzhi ili po trigger zakryvaet ego.',
@@ -42,6 +46,9 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                sectionModel: 'Модель',
+                sectionDefault: 'по умолчанию',
+                sectionEffort: 'Усилие',
                 archive: 'Arhivirovat',
                 emptyStateNoItems: 'Net elementov dropdown',
                 actions: 'Deistviya',

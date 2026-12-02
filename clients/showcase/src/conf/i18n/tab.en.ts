@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Tab navigation with five layout positions. Renders as classic underline tabs or pill-style layouts depending on placement.',
             },
             examples: {
+                groups: {
+                    title: 'Grouped tabs',
+                    description: 'TabGroup gathers the tabs of a settings menu under a heading: in the vertical layouts the heading sits above its tabs, the first group can have none, and the indexes run across the groups.',
+                },
                 layouts: {
                     title: 'Layout positions',
                     description: 'Compare the available navigation placements to choose the right structure for page sections, settings screens or supporting views.',
@@ -45,6 +49,12 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                groupOverview: 'Overview',
+                groupWorkspace: 'Workspace',
+                groupConnections: 'Connections',
+                groupMemory: 'Memory',
+                groupApp: 'App',
+                groupTools: 'Tools',
                 general: 'General',
                 advanced: 'Advanced',
                 permissions: 'Permissions',

@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Tab-Navigation mit funf Layout-Positionen. Je nach Platzierung werden klassische Unterstreichungs-Tabs oder Pill-Layouts gerendert.',
             },
             examples: {
+                groups: {
+                    title: 'Gruppierte Tabs',
+                    description: 'TabGroup fasst die Tabs eines Einstellungsmenüs unter einer Überschrift zusammen: in den vertikalen Layouts steht die Überschrift über ihren Tabs, die erste Gruppe kann ohne sein, und die Indizes laufen über die Gruppen hinweg.',
+                },
                 layouts: {
                     title: 'Layout-Positionen',
                     description: 'Vergleiche die verfugbaren Platzierungen, um die passende Struktur fur Seitenbereiche, Einstellungsansichten oder unterstutzende Views zu finden.',
@@ -41,6 +45,12 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                groupOverview: 'Übersicht',
+                groupWorkspace: 'Workspace',
+                groupConnections: 'Verbindungen',
+                groupMemory: 'Speicher',
+                groupApp: 'App',
+                groupTools: 'Werkzeuge',
                 general: 'Allgemein',
                 advanced: 'Erweitert',
                 permissions: 'Berechtigungen',

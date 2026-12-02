@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Qaimat dropdown murakkaba bi trigger wa badge wa header wa footer wa musaidat lil items.',
             },
             sections: {
+                sectionsFooter: {
+                    title: 'أقسام وتذييل ثابت',
+                    description: 'يقسّم DropdownSection القائمة إلى أقسام بعنوان لاصق؛ وتتراكم عناوين الأقسام المتداخلة، فيبقى المصدر ومزوّده ظاهرين أثناء التمرير. يبقى الرأس والتذييل في مكانهما: يتمرر المحتوى فقط.',
+                },
                 actionMenu: {
                     title: 'Qaimat al afaal',
                     description: 'Istaamil DropdownItem lil awamir. Al naqr dakhel al dropdown la yughliqhu iftiradiyan; al naqr kharijahu aw ala al trigger yughliqhu.',
@@ -42,6 +46,9 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                sectionModel: 'النموذج',
+                sectionDefault: 'افتراضي',
+                sectionEffort: 'الجهد',
                 archive: 'Arshafa',
                 emptyStateNoItems: 'La توجد items fi al dropdown',
                 actions: 'Actions',

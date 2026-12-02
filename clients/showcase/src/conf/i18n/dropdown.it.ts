@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Menu dropdown composto con trigger, badge, header, footer e helper per gli item.',
             },
             sections: {
+                sectionsFooter: {
+                    title: 'Sezioni e piede fisso',
+                    description: 'DropdownSection divide un menu in sezioni con l\'intestazione sticky; le sezioni annidate impilano le intestazioni, così una fonte e il suo provider restano visibili mentre la lista scorre. Intestazione e piede restano fermi: scorre solo il corpo.',
+                },
                 actionMenu: {
                     title: 'Menu azioni',
                     description: 'Usa DropdownItem per i comandi. I click interni tengono il dropdown aperto di default; cliccando fuori o sul trigger il menu si chiude.',
@@ -42,6 +46,9 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                sectionModel: 'Modello',
+                sectionDefault: 'predefinito',
+                sectionEffort: 'Effort',
                 archive: 'Archivia',
                 emptyStateNoItems: 'Nessun elemento nel dropdown',
                 actions: 'Azioni',

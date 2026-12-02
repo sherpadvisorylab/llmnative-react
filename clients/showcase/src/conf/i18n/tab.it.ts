@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Navigazione a tab con cinque posizioni di layout. Renderizza tab classiche con underline oppure pill in base al posizionamento.',
             },
             examples: {
+                groups: {
+                    title: 'Schede a gruppi',
+                    description: 'TabGroup raccoglie le schede di un menu di impostazioni sotto un\'intestazione: nei layout verticali l\'intestazione sta sopra le sue schede, il primo gruppo può non averla e gli indici proseguono fra i gruppi.',
+                },
                 layouts: {
                     title: 'Posizioni layout',
                     description: 'Confronta i posizionamenti disponibili per scegliere la struttura giusta per sezioni di pagina, schermate impostazioni o viste di supporto.',
@@ -45,6 +49,12 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                groupOverview: 'Panoramica',
+                groupWorkspace: 'Workspace',
+                groupConnections: 'Connessioni',
+                groupMemory: 'Memoria',
+                groupApp: 'App',
+                groupTools: 'Strumenti',
                 general: 'Generale',
                 advanced: 'Avanzate',
                 permissions: 'Permessi',

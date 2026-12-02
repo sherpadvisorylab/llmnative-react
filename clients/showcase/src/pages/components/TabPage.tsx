@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tab, TabItem } from '@llmnative/react';
+import { Tab, TabGroup, TabItem } from '@llmnative/react';
 import PageLayout from '../../showcase/page';
 import Section from '../../docs-kit/page/Section';
 import PropDocsTable from '../../docs-kit/docs/PropDocsTable';
@@ -134,6 +134,35 @@ export default function TabPage() {
     <TabItem label="Branding">Branding settings</TabItem>
     <TabItem label="Localization">Localization settings</TabItem>
     <TabItem label="Tracking">Tracking settings</TabItem>
+</Tab>`}
+            />
+
+            <Section
+                title={t.examples.groups.title}
+                description={t.examples.groups.description}
+                preview={(
+                    <Tab layout="left">
+                        <TabItem label={t.labels.groupOverview}>{t.labels.groupOverview}</TabItem>
+                        <TabGroup label={t.labels.groupWorkspace}>
+                            <TabItem label={t.labels.groupConnections}>{t.labels.groupConnections}</TabItem>
+                            <TabItem label={t.labels.groupMemory}>{t.labels.groupMemory}</TabItem>
+                        </TabGroup>
+                        <TabGroup label={t.labels.groupApp}>
+                            <TabItem label={t.labels.groupTools}>{t.labels.groupTools}</TabItem>
+                        </TabGroup>
+                    </Tab>
+                )}
+                code={`import { Tab, TabGroup, TabItem } from '@llmnative/react';
+
+<Tab layout="left">
+    <TabItem label="Overview">…</TabItem>
+    <TabGroup label="Workspace · acme">
+        <TabItem label="Connections">…</TabItem>
+        <TabItem label="Memory">…</TabItem>
+    </TabGroup>
+    <TabGroup label="App">
+        <TabItem label="Tools">…</TabItem>
+    </TabGroup>
 </Tab>`}
             />
 

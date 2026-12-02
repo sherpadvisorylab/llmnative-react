@@ -8,6 +8,10 @@ export default defineLocaleMessages({
                 description: 'Tab dao hang zhi chi wu zhong bu ju wei zhi. Gen ju fang zhi fang shi, zu jian hui xian shi jing dian xia hua xian tab huo pill yang shi.',
             },
             examples: {
+                groups: {
+                    title: '分组标签',
+                    description: 'TabGroup 将设置菜单的标签归入一个标题下：在垂直布局中标题位于其标签之上，第一组可以没有标题，索引在各组之间连续。',
+                },
                 layouts: {
                     title: 'Bu ju wei zhi',
                     description: 'Dui bi ke yong de dao hang bai fang fang shi, wei ye mian fen qu, she zhi ye huo fu zhu shi tu xuan ze he shi de jie gou.',
@@ -41,6 +45,12 @@ export default defineLocaleMessages({
                 },
             },
             labels: {
+                groupOverview: '概览',
+                groupWorkspace: '工作区',
+                groupConnections: '连接',
+                groupMemory: '记忆',
+                groupApp: '应用',
+                groupTools: '工具',
                 general: 'General',
                 advanced: 'Advanced',
                 permissions: 'Permissions',
