@@ -1723,6 +1723,11 @@ l'account di Cloudflare): una destinazione diversa è rifiutata. `createProxyPlu
 lookup)` fa lo stesso nel proxy di sviluppo di Vite. Senza proxy, `proxyFetch` rifiuta di inviare
 un segnaposto. `createAIProviderRegistry` (chiavi nel browser) resta com'è.
 
+CR-160: `proxy.headers` (`() => HeadersInit | Promise<HeadersInit>`) aggiunge le intestazioni dell'app (es. la
+sessione) a ogni richiesta che passa dal proxy, lette a ogni richiesta; mai a una richiesta diretta. Serve quando
+il proxy è un server di un'altra origine che deve sapere chi chiede (es. `ai/proxy` del server di Agentico):
+`proxy: { enabled: true, route: `${agentico}/ai/proxy`, headers: async () => ({ 'x-session': await token() }) }`.
+
 ### Risposte strutturate e zona dei dati (CR-132)
 
 ```ts

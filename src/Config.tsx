@@ -95,6 +95,12 @@ export type ScrapeConfig = {
 export type ProxyConfig = {
     enabled?: boolean;
     route?: string;
+    /**
+     * CR-160: the headers of the app added to every request that goes through the proxy (e.g. the session the proxy
+     * reads to know who asks), read at each request so that a token that expires is renewed. Never on a request that
+     * goes out directly. They win over a header of the request with the same name.
+     */
+    headers?: () => HeadersInit | Promise<HeadersInit>;
 };
 
 export type SupabaseConfig = {

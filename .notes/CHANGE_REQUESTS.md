@@ -160,6 +160,37 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-160 — Proxy con le intestazioni dell'app (`proxy.headers`)
+
+**Stato:** ✅ done (3.25.0)
+**Issue:** [#141](https://github.com/sherpadvisorylab/llmnative-react/issues/141)
+**Priorità:** Alta
+**Dipende da:** CR-102
+
+### Motivazione
+Emersa il 7/12/2026 dalla migrazione del CMS ad Agentico (CR-038 di Agentico): le chiavi AI del tenant passano ai
+segreti del server di Agentico, una Cloud Function di un'altra origine. Il browser usa gli adapter con il segnaposto
+(CR-102) e il proxy di Agentico (`ai/proxy`) mette la chiave, ma deve sapere chi chiede: `proxyFetch` non mandava la
+sessione dell'app.
+
+### Scope
+- `ProxyConfig.headers?: () => HeadersInit | Promise<HeadersInit>`: aggiunte a ogni richiesta proxata, lette a ogni
+  richiesta (un token che scade si rinnova), vincono su un'intestazione della richiesta con lo stesso nome; mai sulle
+  richieste dirette.
+- Docs `llms-full.txt` (sezione CR-102), test.
+
+### Criteri di accettazione
+- [x] AC1: con `proxy: { enabled, route, headers }` una richiesta proxata porta le intestazioni date, lette a ogni
+  richiesta; una richiesta diretta no.
+- [x] AC2: senza `headers` nulla cambia.
+- [x] AC3: release minor.
+
+### Verifica
+`tests/unit/libs/fetch.test.ts` (2 nuovi: intestazioni lette a ogni richiesta, vincono su quelle della richiesta, non
+sulle dirette; senza `headers` solo `x-llmnative-proxy`).
+
+---
+
 ## CR-159 — Dropdown con header e footer fissi e sezioni sticky a due livelli (`DropdownSection`)
 
 **Stato:** ✅ done (3.24.0)

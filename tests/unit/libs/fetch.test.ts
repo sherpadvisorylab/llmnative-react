@@ -66,4 +66,30 @@ describe('proxyFetch', () => {
         const proxiedRequest = new Request(url as RequestInfo | URL, init);
         await expect(proxiedRequest.text()).resolves.toBe('{"prompt":"Hello"}');
     });
+
+    it('CR-160: adds the headers of the app to a proxied request, read at each request, never to a direct one', async () => {
+        let token = 'first';
+        configureProxy({ enabled: true, route: 'https://agentico.example/ai/proxy', headers: async () => ({ 'x-session': token, 'x-tenant': 'demo' }) });
+
+        await proxyFetch('https://api.example.com/completions', { method: 'POST', headers: { 'x-session': 'from-request', 'Content-Type': 'application/json' }, body: '{}' });
+        token = 'renewed';
+        await proxyFetch('https://api.example.com/models');
+        await proxyFetch('/local/data');
+
+        const calls = vi.mocked(global.fetch).mock.calls;
+        expect(calls[0][0]).toBe('https://agentico.example/ai/proxy?url=https%3A%2F%2Fapi.example.com%2Fcompletions');
+        const first = new Headers(calls[0][1]?.headers);
+        expect(first.get('x-session')).toBe('first');
+        expect(first.get('x-tenant')).toBe('demo');
+        expect(first.get('content-type')).toBe('application/json');
+        expect(new Headers(calls[1][1]?.headers).get('x-session')).toBe('renewed');
+        expect(calls[2]).toEqual(['/local/data', undefined]);
+    });
+
+    it('CR-160: without headers a proxied request is as before', async () => {
+        configureProxy({ enabled: true, route: '/api/proxy' });
+        await proxyFetch('https://api.example.com/models');
+        const headers = new Headers(vi.mocked(global.fetch).mock.calls[0][1]?.headers);
+        expect([...headers.keys()]).toEqual(['x-llmnative-proxy']);
+    });
 });
