@@ -78,7 +78,9 @@ const TAB_LAYOUTS: Record<TabPosition, TabLayoutConfig> = {
         inactiveTriggerClassName: "text-muted-foreground hover:bg-background/80 hover:text-foreground",
     },
     left: {
-        shellClassName: "flex h-full min-h-0 flex-col gap-5 md:flex-row md:items-start",
+        // CR-161: a row, a column only below md — never a base class with its override (an app's own Tailwind loaded
+        // after the framework would win with its `flex-col`).
+        shellClassName: "flex h-full min-h-0 gap-5 max-md:flex-col md:items-start",
         menuClassName: "flex shrink-0 gap-2 overflow-x-auto md:w-64 md:flex-col md:overflow-visible",
         contentClassName: "min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm",
         itemClassName: "shrink-0 md:w-full",
@@ -87,9 +89,11 @@ const TAB_LAYOUTS: Record<TabPosition, TabLayoutConfig> = {
         inactiveTriggerClassName: "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
     },
     right: {
-        shellClassName: "flex h-full min-h-0 flex-col gap-5 md:flex-row md:items-start",
-        menuClassName: "order-1 flex shrink-0 gap-2 overflow-x-auto md:order-2 md:w-64 md:flex-col md:overflow-visible",
-        contentClassName: "order-2 min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm md:order-1",
+        // CR-161: a row, a column only below md — never a base class with its override (an app's own Tailwind loaded
+        // after the framework would win with its `flex-col`).
+        shellClassName: "flex h-full min-h-0 gap-5 max-md:flex-col md:items-start",
+        menuClassName: "max-md:order-1 flex shrink-0 gap-2 overflow-x-auto md:order-2 md:w-64 md:flex-col md:overflow-visible",
+        contentClassName: "max-md:order-2 min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm md:order-1",
         itemClassName: "shrink-0 md:w-full",
         triggerClassName: "inline-flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         activeTriggerClassName: "bg-primary/10 text-primary shadow-sm ring-1 ring-primary/15",

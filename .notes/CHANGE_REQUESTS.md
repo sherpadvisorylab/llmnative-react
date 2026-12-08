@@ -160,6 +160,30 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-161 — Tab: il layout a sinistra senza classe base sovrascritta
+
+**Stato:** ✅ done (3.25.1)
+**Issue:** [#142](https://github.com/sherpadvisorylab/llmnative-react/issues/142)
+**Priorità:** Alta
+**Dipende da:** CR-158
+
+### Motivazione
+Emersa l'8/12/2026 dal pannello di Agentico nel CMS: le schede si aprivano sotto il menu anche su schermo largo. Il guscio
+dei layout `left` e `right` aveva `flex-col md:flex-row`; il CMS carica il suo Tailwind dopo il CSS del framework e
+genera `flex-col` per conto suo (non `md:flex-row`, non scansionando il framework): nello stesso layer vince il suo.
+
+### Scope
+- Guscio di `left` e `right`: `flex` in riga, `max-md:flex-col` sotto `md`; in `right` anche `order-*` solo con
+  breakpoint (`max-md:order-1` / `md:order-2`). È la regola già scritta per i gruppi della CR-158.
+- Test sulle classi del guscio.
+
+### Criteri di accettazione
+- [x] AC1: il guscio di `left` e `right` non ha `flex-col` né `md:flex-row`; ha `max-md:flex-col`.
+- [x] AC2: nessun altro cambiamento visibile del Tab.
+- [x] AC3: release patch 3.25.1.
+
+---
+
 ## CR-160 — Proxy con le intestazioni dell'app (`proxy.headers`)
 
 **Stato:** ✅ done (3.25.0)

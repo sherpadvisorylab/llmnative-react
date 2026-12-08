@@ -4,6 +4,21 @@ import React from 'react';
 import { Tab, TabGroup, TabItem } from '../../../src/components';
 
 describe('Tab', () => {
+    it('in the vertical layouts, only breakpoint classes where the direction changes (CR-161)', () => {
+        for (const layout of ['left', 'right'] as const) {
+            const { container, unmount } = render(
+                <Tab layout={layout}>
+                    <TabItem label="One">One content</TabItem>
+                </Tab>
+            );
+            const shell = container.querySelector('[role="tablist"]')!.parentElement!;
+            const classes = [shell, ...Array.from(shell.children)].flatMap((element) => element.className.split(' '));
+            expect(classes).toContain('max-md:flex-col');
+            for (const base of ['flex-col', 'md:flex-row', 'order-1', 'order-2']) expect(classes).not.toContain(base);
+            unmount();
+        }
+    });
+
     it('switches the active panel when a trigger is clicked', () => {
         render(
             <Tab layout="right">

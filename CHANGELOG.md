@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.25.1] - 2026-12-08
+
+### Fixed
+- CR-161 (#142): `Tab` in the `left` and `right` layouts is a row that becomes a column only below `md`
+  (`max-md:flex-col`), with no base class overridden by a breakpoint one (`flex-col md:flex-row`, `order-1 md:order-2`):
+  an app that loads its own Tailwind after the framework CSS no longer pushes the content under the menu.
+
 ## [3.25.0] - 2026-12-07
 
 ### Added
