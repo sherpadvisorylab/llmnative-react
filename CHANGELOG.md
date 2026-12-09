@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-09
+
+### Changed
+- CR-162 (#143): the button of `SideNav` that collapses the sidebar shows the classic side panel icon instead of the
+  double chevrons: `panel-left-close` while the sidebar is open, `panel-left-open` while it is collapsed, in the header
+  and in the footer, so in every theme and scaffold.
+
+### Added
+- CR-162 (#143): the icon names `panel-left-close` and `panel-left-open` in the Phosphor provider (`SidebarSimple`,
+  `Sidebar`); Lucide resolves them by name (`PanelLeftClose`, `PanelLeftOpen`).
+
 ## [3.25.1] - 2026-12-08
 
 ### Fixed

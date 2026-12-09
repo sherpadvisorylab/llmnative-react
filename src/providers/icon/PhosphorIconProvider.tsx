@@ -53,6 +53,9 @@ const ALIASES: Record<string, string> = {
     // CR-154: the sort and the drag handle of Table, through the active provider.
     'arrow-up-down':    'ArrowsDownUp',
     'grip-vertical':    'DotsSixVertical',
+    // CR-162: the button of the sidebar, the panel to close (open sidebar) and to open (collapsed sidebar).
+    'panel-left-close': 'SidebarSimple',
+    'panel-left-open':  'Sidebar',
 };
 
 /** CR-154 — `@phosphor-icons/react` (an optional peer) is loaded on demand, never when the package is imported. */

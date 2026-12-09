@@ -391,7 +391,8 @@ export default function SideNav({
                 theme.SideNav.collapseButtonClassName,
             )}
         >
-            <Icon name={collapsed ? 'chevrons-right' : 'chevrons-left'} size={16} />
+            {/* CR-162: the panel of the sidebar, to open it while collapsed and to close it while open. */}
+            <Icon name={collapsed ? 'panel-left-open' : 'panel-left-close'} size={16} />
         </button>
     );
 

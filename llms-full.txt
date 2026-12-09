@@ -955,7 +955,7 @@ Accessibilità: il dialog ha `role="dialog"`, `aria-modal="true"` (non con `stac
 | `activeKey` | `string \| null` |
 | `selectedKeys` | `string[]` |
 | `header` / `footer` | `ReactNode` (nascosti da compressa), o (CR-151) funzione `({ expanded, collapsed, toggle }) => ReactNode` sempre disegnata |
-| `collapseButtonPlacement` | `'footer' \| 'header'` (CR-151, default `footer`) — il bottone che la riduce a icone, in fondo o in testata |
+| `collapseButtonPlacement` | `'footer' \| 'header'` (CR-151, default `footer`) — il bottone che la riduce a icone, in fondo o in testata; la sua icona è il pannello laterale (CR-162): `panel-left-close` con la sidebar aperta, `panel-left-open` con la sidebar ridotta, in tutti i temi e gli scaffolding |
 | `headerClassName` / `bodyClassName` / `footerClassName` / `scrollClassName` / `selectedClassName` / `heightClassName` | `string` |
 
 ### Gallery
