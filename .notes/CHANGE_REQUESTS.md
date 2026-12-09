@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-162 — SideNav: icona classica del pannello per aprire e chiudere la sidebar
 
-**Stato:** 🔄 in progress
+**Stato:** ✅ done
 **Issue:** [#143](https://github.com/sherpadvisorylab/llmnative-react/issues/143)
 **Priorità:** Media
 **Dipende da:** CR-151
@@ -182,7 +182,7 @@ usano l'icona del pannello laterale, che cambia con lo stato (chiudi con la side
 - [x] AC1: con la sidebar aperta il bottone mostra `panel-left-close`, dopo il clic `panel-left-open` (piede e testata). Test `SideNav.collapseIcon.test.tsx`.
 - [x] AC2: con Phosphor i due nomi si risolvono in due icone. Test `SideNav.collapseIcon.test.tsx`.
 - [x] AC3: nessun altro cambiamento del SideNav (test SideNav esistenti verdi).
-- [ ] AC4: release minor 3.26.0.
+- [x] AC4: release minor 3.26.0.
 
 ---
 

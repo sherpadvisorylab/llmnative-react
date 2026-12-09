@@ -31,6 +31,7 @@
 
 | CR | State | Evidence |
 |----|-------|----------|
+| CR-162 | Done | `SideNav`: icona del pannello (`panel-left-close` aperta, `panel-left-open` ridotta) al posto delle doppie frecce, in testata e nel piede, per tutti i temi e gli scaffolding; alias Phosphor `SidebarSimple` / `Sidebar`. Test: 3 nuovi (1214 verdi). Released in 3.26.0. Issue #143. |
 | CR-161 | Done | `Tab` `left`/`right`: guscio in riga, colonna solo sotto `md` (`max-md:flex-col`), niente classe base sovrascritta da una di breakpoint (anche `order-*` di `right`). Test: 1 nuovo. Released in 3.25.1. Issue #142. |
 | CR-160 | Done | `proxy.headers`: le intestazioni dell'app (la sessione) su ogni richiesta proxata, lette a ogni richiesta, mai sulle dirette. Test: 2 nuovi. Released in 3.25.0. Issue #141. |
 | CR-159 | Done | `Dropdown` con `header` e `footer` fissi (scorre solo il corpo) e `DropdownSection` (intestazione sticky, `aside`, sezioni annidate impilate e misurate); `AsyncDropdown` a gruppi su `DropdownSection`; tema `Dropdown.sectionHeaderClass`; showcase (6 lingue). Test: 2 nuovi (1208 verdi). Released in 3.24.0. Issue #140. |
@@ -188,7 +189,6 @@
 
 | CR | Real state | What is missing |
 |----|-----------|-----------------|
-| CR-162 | 🔄 in progress | `SideNav`: icona del pannello (`panel-left-close` / `panel-left-open`) al posto delle doppie frecce, alias Phosphor; implementato e testato, manca la release 3.26.0. Issue #143. |
 | CR-098 | ⬜ todo | Repeat: docs con nomi completi (raddoppiati da `setParentName`), firma children sbagliata, `layout="vertical"` che non disegna nulla, pulsanti senza nome accessibile. Issue #69. |
 | CR-072 | **Diagnosed — not fixable via config alone** | 890 `tsc --noEmit` errori in `clients/showcase` causati da TypeScript 6.0.3: named exports da `.d.ts` files fuori dallo scope del progetto (`include: ["src"]`) non sono visibili in modalità named import (`import { Icon }`), mentre `import * as` e `typeof import()` funzionano. Tentate: `paths`, `moduleResolution: node10/bundler`, `include` espanso, `.ts` proxy, `.d.ts` proxy, skipLibCheck toggle — stesso risultato. Root cause: regressione TS 6.0.3 nel cross-project type resolution. `npm run build` (Vite/esbuild) è l'unico gate reale e passa. 15 errori prismjs risolti (wildcard declaration in `vite-env.d.ts`). Issue #14 aperta. |
 | CR-037 | ⬜ | Component Builder System — `useImage()` pattern non ancora standardizzato. |
