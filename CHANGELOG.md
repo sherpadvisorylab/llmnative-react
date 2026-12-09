@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.26.1] - 2026-12-10
+
+### Fixed
+- CR-163 (#144): the pane of `Tab` scrolls on its own only in the side layouts (`left`, `right`). In `default`, `top`
+  and `bottom` it grows with its content and the page scrolls it (`overflow-x-clip` instead of a scroll container), so
+  what sticks out of it (a hidden tooltip of a chart) no longer adds a second vertical scrollbar. `TabDynamic` passes
+  its layout.
+
 ## [3.26.0] - 2026-12-09
 
 ### Changed

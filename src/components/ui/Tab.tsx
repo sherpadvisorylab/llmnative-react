@@ -128,9 +128,20 @@ export function getTabTriggerClassName(layout: TabPosition, active: boolean, cla
     );
 }
 
-export function getTabPaneClassName(className?: string) {
+/**
+ * The class of the pane of the active tab. CR-163: only in the side layouts (`left`, `right`), whose box has a bounded
+ * height, the pane scrolls on its own; in the others it grows with its content and the page scrolls it, so what sticks
+ * out of it (a hidden tooltip of a chart) never adds a second scrollbar. `overflow-x-clip` keeps wide content inside
+ * without making the pane a scroll container.
+ */
+export function getTabPaneClassName(className?: string, layout: TabPosition = "default") {
     const theme = useTheme("tab");
-    return cn("min-h-0 min-w-0 h-full overflow-x-hidden overflow-y-auto", theme.Tab.contentClassName, className);
+    const vertical = layout === "left" || layout === "right";
+    return cn(
+        vertical ? "min-h-0 min-w-0 h-full overflow-x-hidden overflow-y-auto" : "min-w-0 overflow-x-clip",
+        theme.Tab.contentClassName,
+        className,
+    );
 }
 
 export const TabLayouts: Record<TabPosition, (props: TabLayoutProps) => React.ReactElement> = {
@@ -221,15 +232,17 @@ function tabSections(children: React.ReactNode): TabSection[] {
 const TabPane = ({
     children,
     motion,
+    layout,
 }: {
     children: React.ReactNode;
     motion?: MotionUIProps['motion'];
+    layout: TabPosition;
 }) => {
     const theme = useTheme("tab");
     const style = useEnterMotion(undefined, motion ?? theme.Tab.motion?.enter ?? 'fadeUp', theme.Tab.motion?.enter ?? 'fadeUp');
 
     return (
-        <div style={style} className={getTabPaneClassName()}>
+        <div style={style} className={getTabPaneClassName(undefined, layout)}>
             {children}
         </div>
     );
@@ -315,7 +328,7 @@ const Tab: React.FC<TabProps> = ({
                         );
                     })}
                     content={
-                        <TabPane key={active} motion={motion}>
+                        <TabPane key={active} motion={motion} layout={layout}>
                             {items[active]?.props?.children}
                         </TabPane>
                     }

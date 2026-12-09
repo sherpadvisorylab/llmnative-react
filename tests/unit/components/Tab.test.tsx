@@ -19,6 +19,25 @@ describe('Tab', () => {
         }
     });
 
+    it('the pane scrolls on its own only in the side layouts, elsewhere the page scrolls it (CR-163)', () => {
+        const pane = (layout: 'default' | 'top' | 'bottom' | 'left' | 'right') => {
+            const { unmount } = render(
+                <Tab layout={layout}>
+                    <TabItem label="One">One content</TabItem>
+                </Tab>
+            );
+            const classes = screen.getByText('One content').closest('div')!.className.split(' ');
+            unmount();
+            return classes;
+        };
+        for (const layout of ['default', 'top', 'bottom'] as const) {
+            const classes = pane(layout);
+            expect(classes).toContain('overflow-x-clip');
+            for (const scroll of ['overflow-y-auto', 'overflow-x-hidden', 'h-full']) expect(classes).not.toContain(scroll);
+        }
+        for (const layout of ['left', 'right'] as const) expect(pane(layout)).toContain('overflow-y-auto');
+    });
+
     it('switches the active panel when a trigger is clicked', () => {
         render(
             <Tab layout="right">

@@ -160,6 +160,27 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-163 — Tab: niente seconda barra di scorrimento nei layout orizzontali
+
+**Stato:** 🔄 in progress
+**Issue:** [#144](https://github.com/sherpadvisorylab/llmnative-react/issues/144)
+**Priorità:** Media
+**Dipende da:** CR-161
+
+### Motivazione
+Richiesta dal consumer `consuletica-crm`: la Dashboard a schede mostrava due barre verticali, quella della pagina e
+quella del pannello della scheda, che era un contenitore di scorrimento anche senza altezza limitata.
+
+### Scope
+- `getTabPaneClassName(className, layout)`: `overflow-y-auto` e `h-full` solo con `left` e `right`; negli altri layout
+  `min-w-0 overflow-x-clip`.
+- `Tab` e `TabDynamic` passano il loro layout.
+
+### Criteri di accettazione
+- [x] AC1: in `default`, `top` e `bottom` il pannello non scorre da solo (`overflow-x-clip`). Test `Tab.test.tsx`.
+- [x] AC2: in `left` e `right` il pannello scorre ancora da solo. Test `Tab.test.tsx`.
+- [ ] AC3: release patch 3.26.1.
+
 ## CR-162 — SideNav: icona classica del pannello per aprire e chiudere la sidebar
 
 **Stato:** ✅ done

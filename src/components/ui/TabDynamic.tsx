@@ -122,7 +122,7 @@ const TabDynamic = ({
                         />
                     </div>}
                 </>}
-                content={<div className={getTabPaneClassName()}>
+                content={<div className={getTabPaneClassName(undefined, tabPosition)}>
                     {component}
                 </div>}
             />
