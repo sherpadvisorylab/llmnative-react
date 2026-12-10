@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-163 — Tab: niente seconda barra di scorrimento nei layout orizzontali
 
-**Stato:** 🔄 in progress
+**Stato:** ✅ done
 **Issue:** [#144](https://github.com/sherpadvisorylab/llmnative-react/issues/144)
 **Priorità:** Media
 **Dipende da:** CR-161
@@ -179,7 +179,7 @@ quella del pannello della scheda, che era un contenitore di scorrimento anche se
 ### Criteri di accettazione
 - [x] AC1: in `default`, `top` e `bottom` il pannello non scorre da solo (`overflow-x-clip`). Test `Tab.test.tsx`.
 - [x] AC2: in `left` e `right` il pannello scorre ancora da solo. Test `Tab.test.tsx`.
-- [ ] AC3: release patch 3.26.1.
+- [x] AC3: release patch 3.26.1.
 
 ## CR-162 — SideNav: icona classica del pannello per aprire e chiudere la sidebar
 
