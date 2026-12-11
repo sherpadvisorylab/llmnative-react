@@ -160,6 +160,33 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-164 — Table: riordino delle righe anche da tastiera
+
+**Stato:** ⬜ todo
+**Issue:** [#145](https://github.com/sherpadvisorylab/llmnative-react/issues/145)
+**Priorità:** Media
+**Dipende da:** CR-120, CR-140
+
+### Motivazione
+
+Richiesta dal consumer `@llmnative/agentico` (pagina Pagine, CR-050): le regole si riordinano con il drag & drop del `Table` (`onReorder`), ma il `Table` riordina solo col mouse. La maniglia è un pulsante con nome (`reorderRow`), quindi la tastiera la raggiunge, ma non la può usare: chi non usa il mouse non può cambiare l'ordine. `SortableList` (CR-120/CR-140) invece si riordina già con le frecce sulla maniglia e annuncia la nuova posizione.
+
+### Scope
+
+- `Table` con `onReorder`: sulla maniglia di una riga, `ArrowUp` e `ArrowDown` la spostano di un posto (`Home` / `End` in cima e in fondo). `onReorder` riceve lo stesso `meta` del drag (`fromIndex`, `toIndex`, `record`). Il fuoco resta sulla maniglia della riga spostata.
+- Un annuncio `aria-live="polite"` (`sr-only`) dice dove è andata la riga, come in `SortableList`; il nome della maniglia dice anche la posizione ("Riordina la riga {key}, {position} di {total}"), con le chiavi i18n in tutte le lingue.
+- Ai bordi nessun evento; con la paginazione lo spostamento resta dentro i record visibili, come il drag.
+- `GridTableView` (Grid `reorderable`) lo eredita.
+- Docs (`llms-full.txt`, docs del Table), showcase e test.
+
+### Criteri di accettazione
+
+- [ ] AC1 — Con la tastiera una riga si sposta su e giù, in cima e in fondo; `onReorder` riceve l'ordine nuovo e il `meta`. Test.
+- [ ] AC2 — Il fuoco resta sulla maniglia della riga spostata e l'annuncio dice la nuova posizione. Test.
+- [ ] AC3 — Ai bordi nessun `onReorder`; il drag col mouse resta com'è. Test.
+- [ ] AC4 — Grid `reorderable` lo ha uguale. Test.
+- [ ] AC5 — Docs, showcase e release minor.
+
 ## CR-163 — Tab: niente seconda barra di scorrimento nei layout orizzontali
 
 **Stato:** ✅ done
