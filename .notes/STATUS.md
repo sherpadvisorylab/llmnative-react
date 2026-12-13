@@ -31,6 +31,7 @@
 
 | CR | State | Evidence |
 |----|-------|----------|
+| CR-165 | Done | `Chatbot.commandsButton`: un pulsante nella barra del compositore apre il menu dei comandi (trigger scritto al cursore, fuoco alla textarea). Test: 2 nuovi (1217 verdi). Released in 3.27.0. Issue #146. |
 | CR-163 | Done | `Tab`: il pannello scorre da solo solo nei layout laterali; negli altri `overflow-x-clip` e lo scorre la pagina, niente seconda barra. Test: 1 nuovo (1215 verdi). Released in 3.26.1. Issue #144. |
 | CR-162 | Done | `SideNav`: icona del pannello (`panel-left-close` aperta, `panel-left-open` ridotta) al posto delle doppie frecce, in testata e nel piede, per tutti i temi e gli scaffolding; alias Phosphor `SidebarSimple` / `Sidebar`. Test: 3 nuovi (1214 verdi). Released in 3.26.0. Issue #143. |
 | CR-161 | Done | `Tab` `left`/`right`: guscio in riga, colonna solo sotto `md` (`max-md:flex-col`), niente classe base sovrascritta da una di breakpoint (anche `order-*` di `right`). Test: 1 nuovo. Released in 3.25.1. Issue #142. |

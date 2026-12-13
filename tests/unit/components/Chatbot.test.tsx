@@ -289,6 +289,37 @@ describe('Chatbot', () => {
             fireEvent.change(textarea, { target: { value } });
         };
 
+        it('a button opens the menu of the commands, the trigger written at the caret (CR-165)', async () => {
+            const onSubmit = vi.fn();
+            renderWithProviders(<ControlledChatbot onSubmit={onSubmit} commands={commands} commandsButton />);
+            const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
+            fireEvent.change(textarea, { target: { value: 'please' } });
+            textarea.selectionStart = textarea.selectionEnd = 6;
+
+            fireEvent.click(screen.getByRole('button', { name: 'Commands' }));
+            expect(textarea).toHaveValue('please /');
+            expect(textarea).toHaveFocus();
+            const plan = await screen.findByRole('menuitem', { name: /\/plan/ });
+            expect(plan).toBeInTheDocument();
+
+            // Chosen from the menu it opened: as when "/" is typed.
+            fireEvent.keyDown(textarea, { key: 'Enter' });
+            await waitFor(() => expect(textarea).toHaveValue('please /plan '));
+            fireEvent.click(screen.getByRole('button', { name: /Run/i }));
+            expect(onSubmit.mock.calls[0][0]).toMatchObject({ text: 'please /plan ' });
+        });
+
+        it('the button has the label and icon given, and is not there without commands or without asking for it (CR-165)', () => {
+            const { unmount } = renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} commands={commands} commandsButton={{ label: 'Sub agents', icon: 'bot' }} />);
+            expect(screen.getByRole('button', { name: 'Sub agents' })).toBeInTheDocument();
+            unmount();
+            const second = renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} commands={commands} />);
+            expect(screen.queryByRole('button', { name: 'Commands' })).not.toBeInTheDocument();
+            second.unmount();
+            renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} commands={[]} commandsButton />);
+            expect(screen.queryByRole('button', { name: 'Commands' })).not.toBeInTheDocument();
+        });
+
         it('shows each command description as a muted line under its name', async () => {
             renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} commands={commands} />);
             openMenu(screen.getByRole('textbox'));

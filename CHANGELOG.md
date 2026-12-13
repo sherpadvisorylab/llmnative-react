@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.27.0] - 2026-12-13
+
+### Added
+- CR-165 (#146): `Chatbot.commandsButton` (`true` or `{ label?, icon? }`): with `commands`, a button in the bar of the
+  composer, after the attachment, opens the menu of the commands — it writes the trigger at the caret (a space before
+  it when needed), focuses the textarea and the menu opens as when the trigger is typed. Default label
+  `chatbot.commandsMenu` (every language), icon `slash`. Requested by `@llmnative/agentico` (CR-060).
+
 ## [3.26.1] - 2026-12-10
 
 ### Fixed

@@ -1677,6 +1677,10 @@ const registry = createAIProviderRegistry(definitions)
 // Tastiera: Invio invia a menu chiuso e sceglie il comando evidenziato a menu aperto;
 // Maiusc+Invio (e Invio durante la composizione IME) va a capo.
 // <Chatbot commands={[{ name: 'plan', icon: 'list', description: 'Scrive il piano' }]} … />
+// CR-165: `commandsButton` (true o { label?, icon? }) mette nella barra, dopo l'allegato, un pulsante che apre lo
+// stesso menu: scrive il trigger al cursore (uno spazio prima se serve) e dà il fuoco alla textarea. Etichetta
+// predefinita `commandsMenu` del dizionario, icona `slash`.
+// <Chatbot commands={…} commandsButton={{ label: 'Sotto agenti', icon: 'bot' }} … />
 ```
 
 ### Identità dei modelli indipendente dal provider (CR-103)

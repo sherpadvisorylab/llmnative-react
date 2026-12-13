@@ -255,6 +255,7 @@ export const en: I18nDict = {
         toggleOffTitle: 'Prompt OFF. In PromptRun, the prompt system is skipped and the plain fallback text is used directly. Turn ON to use this textarea as the prompt template.',
         closeEditor: 'Close prompt editor',
         editSettings: 'Edit prompt settings',
+        commandsMenu: 'Commands',
         attachFiles: 'Attach files',
         dropFilesHere: 'Drop files to attach',
         modelPricing: 'Input / output, USD per 1M tokens',

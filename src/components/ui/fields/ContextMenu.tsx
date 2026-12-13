@@ -318,7 +318,7 @@ const getNativeCaretCoordinates = (
  * tracker too, so the `input` event dispatched next would not reach `onChange` and the owner's
  * state would keep the text typed before the command (the DOM showing `/name ` while a submit
  * sends `/na`). The prototype setter leaves the tracker behind, so React sees the change. */
-const setNativeValue = (el: HTMLTextAreaElement | HTMLInputElement, value: string) => {
+export const setNativeValue = (el: HTMLTextAreaElement | HTMLInputElement, value: string) => {
     const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value')?.set;
     if (setter) setter.call(el, value);
     else el.value = value;

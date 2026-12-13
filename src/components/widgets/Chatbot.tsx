@@ -10,6 +10,7 @@ import {
     ContextMenu,
     CONTEXT_MENU_SEARCH_THRESHOLD,
     getAutoClosedSuffixLength,
+    setNativeValue,
     type ContextMenuItem,
     type EditorCommand,
     type EditorContext as ContextMenuEditorContext,
@@ -113,6 +114,12 @@ export interface ChatbotProps {
     attachments?: boolean;
     commands?: EditorCommand[];
     commandsTrigger?: string;
+    /**
+     * CR-165: a button in the bar of the composer, after the attachment, that opens the menu of the `commands`: it writes
+     * the trigger at the caret (a space before it when the text before does not end with one), focuses the textarea and
+     * the menu opens, as when the trigger is typed. `true` = the label of the dictionary (`commandsMenu`), icon `slash`.
+     */
+    commandsButton?: boolean | { label?: string; icon?: string };
     models?: ChatbotModelOption[];
     selectedModel?: string;
     onModelChange?: (id: string) => void;
@@ -165,6 +172,7 @@ export function Chatbot({
     attachments = false,
     commands,
     commandsTrigger,
+    commandsButton,
     models = [],
     selectedModel,
     onModelChange,
@@ -324,6 +332,23 @@ export function Chatbot({
         context.replace(context.triggerRange.start, context.triggerRange.end, `${context.trigger}${cmd.name} `);
     }, [commandLookup]);
 
+    // CR-165: the button that opens the menu of the commands, as the trigger typed at the caret.
+    const commandsButtonOf = resolvedCommandsTrigger && commandMenuItems.length > 0 && commandsButton
+        ? { label: (typeof commandsButton === 'object' && commandsButton.label) || dict.commandsMenu, icon: (typeof commandsButton === 'object' && commandsButton.icon) || 'slash' }
+        : null;
+    const openCommands = () => {
+        const el = textareaRef.current;
+        if (!el || !resolvedCommandsTrigger) return;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? start;
+        const before = el.value.slice(0, start);
+        const text = `${before && !/\s$/.test(before) ? ' ' : ''}${resolvedCommandsTrigger}`;
+        el.focus();
+        setNativeValue(el, before + text + el.value.slice(end));
+        el.selectionStart = el.selectionEnd = start + text.length;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
     // The name of the model picked as its option says it (CR-121), else the end of its ref.
     const modelLabel = models.find((option) => option.value === selectedModel)?.label ?? modelShortLabel(selectedModel);
 
@@ -447,7 +472,7 @@ export function Chatbot({
                 )}
 
                 <div className="relative flex items-center gap-1 rounded-b-xl border-t border-input px-2 py-1">
-                    {(attachments || (actions?.length ?? 0) > 0) && (
+                    {(attachments || commandsButtonOf || (actions?.length ?? 0) > 0) && (
                         <>
                             {attachments && (
                                 <button
@@ -457,6 +482,19 @@ export function Chatbot({
                                     onClick={() => attachInputRef.current?.click()}
                                 >
                                     <Icon name="paperclip" size={13} />
+                                </button>
+                            )}
+                            {commandsButtonOf && (
+                                <button
+                                    type="button"
+                                    title={commandsButtonOf.label}
+                                    aria-label={commandsButtonOf.label}
+                                    className={`${chatbotGhostIcon} flex items-center justify-center`}
+                                    // Keeps the caret where it is: the trigger goes where the person was writing.
+                                    onMouseDown={(event) => event.preventDefault()}
+                                    onClick={openCommands}
+                                >
+                                    <Icon name={commandsButtonOf.icon} size={13} />
                                 </button>
                             )}
                             {actions?.map((action) => (

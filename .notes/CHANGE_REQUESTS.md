@@ -160,6 +160,38 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-165 — Chatbot: pulsante che apre il menu dei comandi
+
+**Stato:** ✅ done (3.27.0)
+**Issue:** [#146](https://github.com/sherpadvisorylab/llmnative-react/issues/146)
+**Priorità:** Alta
+**Dipende da:** comandi del `Chatbot` (`commands`, `ContextMenu` sulla textarea)
+
+### Motivazione
+
+Richiesta dal consumer `@llmnative/agentico` (CR-060, sotto agenti in linea e menu con `/`): il menu dei comandi del
+`Chatbot` si apre solo digitando il trigger (`/`). Chi non lo sa non trova i comandi: i chatbot del settore hanno un
+pulsante nella barra del compositore, accanto all'allegato, che apre lo stesso elenco.
+
+### Scope
+
+1. `ChatbotProps.commandsButton?: boolean | { label?: string; icon?: string }`: con `commands` presenti, un pulsante
+   nella barra del compositore, dopo l'allegato, che inserisce il trigger al cursore (con uno spazio prima, se il testo
+   prima non finisce con uno spazio), dà il fuoco alla textarea e apre il menu, come se il trigger fosse digitato. La
+   scelta di un comando funziona come oggi (`handler` o `/<name> `).
+2. Etichetta predefinita dal dizionario (`chatbot.commandsMenu`, in tutte le lingue), icona predefinita `slash`.
+3. Senza `commandsButton`, o senza `commands`, nulla cambia.
+
+### Criteri di accettazione
+
+1. **AC1:** Con `commands` e `commandsButton`, il pulsante compare con nome accessibile; cliccato, la textarea ha il
+   trigger al cursore e il menu dei comandi è aperto.
+2. **AC2:** Scelto un comando dal menu aperto dal pulsante, il testo è quello del comando come digitando `/`.
+3. **AC3:** Senza `commandsButton` o senza `commands` il pulsante non c'è.
+4. **AC4:** Test unitari; tsc, build e vitest puliti.
+
+---
+
 ## CR-164 — Table: riordino delle righe anche da tastiera
 
 **Stato:** ⬜ todo
