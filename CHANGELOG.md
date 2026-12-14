@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.27.2] - 2026-12-14
+
+### Fixed
+- `<App>` creates the adapters of its `providers` once per mount. A mount React tries again before it commits (a child
+  that suspends, such as the icon package or a lazy page) and the double initializer of StrictMode used to create
+  every adapter again: an app with `github.sessionUrl` asked `<sessionUrl>/me` once per try (8 times at the start of
+  an app). The tries of one mount now share them; once it commits, a later mount of `<App>` creates its own as before.
+
 ## [3.27.1] - 2026-12-14
 
 ### Fixed

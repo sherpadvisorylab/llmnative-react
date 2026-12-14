@@ -1,4 +1,4 @@
-import React, { useState, Suspense, useMemo, useRef } from 'react';
+import React, { useState, Suspense, useEffect, useMemo, useRef } from 'react';
 import {
     BrowserRouter,
     Route,
@@ -236,6 +236,26 @@ function resolveProviderRegistries(providers: AppProvidersConfig = {}) {
     };
 }
 
+type ResolvedRegistries = ReturnType<typeof resolveProviderRegistries>;
+
+/**
+ * The adapters of a mount of `<App>` not yet committed, by its `providers`. React throws away the state of a mount
+ * that suspends before it commits (an icon package, a lazy page) and StrictMode runs the initializer twice: each try
+ * would create every adapter again, and a GitHub session would be asked once per try. The tries of one mount share
+ * them; once the mount commits the entry goes, so a later mount of `<App>` creates its own as before.
+ */
+const uncommittedRegistries = new WeakMap<AppProvidersConfig, ResolvedRegistries>();
+
+function registriesOf(providers: AppProvidersConfig | undefined): ResolvedRegistries {
+    if (!providers) return resolveProviderRegistries(providers);
+    let registries = uncommittedRegistries.get(providers);
+    if (!registries) {
+        registries = resolveProviderRegistries(providers);
+        uncommittedRegistries.set(providers, registries);
+    }
+    return registries;
+}
+
 let menu: MenuConfig = {};
 export const setStaticMenu = (config: MenuConfig) => {
     menu = config;
@@ -292,7 +312,9 @@ export function AppProvider({
     debug,
     basename,
 }: AppProviderProps) {
-    const [registries, setRegistries] = useState(() => resolveProviderRegistries(providers));
+    const [registries, setRegistries] = useState(() => registriesOf(providers));
+    // Committed: these adapters are this mount's; a later mount of `<App>` creates its own.
+    useEffect(() => { if (providers) uncommittedRegistries.delete(providers); }, [providers]);
 
     // Mirror so setProvider always reads the latest registries synchronously,
     // even across multiple calls before a re-render commits.
