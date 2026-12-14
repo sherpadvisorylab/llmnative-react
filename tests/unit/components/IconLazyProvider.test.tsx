@@ -48,4 +48,14 @@ describe('CR-154 — icons of a provider that loads on demand', () => {
         expect(screen.getByText(/content/).querySelector('svg[data-icon="check"]')).not.toBeNull();
         expect(document.querySelector('[data-rf-icon-pending]')).toBeNull();
     });
+
+    it('a provider loaded before the first render does not suspend it', () => {
+        const ready: IconProviderAdapter = { id: 'ready', isReady: () => true, load: async () => {}, resolve: () => (props) => <svg data-icon="x" width={props.size as number} /> };
+        render(
+            <React.Suspense fallback={<span>loading</span>}>
+                <IconProvider provider={ready}><p>content</p></IconProvider>
+            </React.Suspense>,
+        );
+        expect(screen.getByText('content')).toBeInTheDocument();
+    });
 });

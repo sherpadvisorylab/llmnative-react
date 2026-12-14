@@ -61,13 +61,26 @@ export function loadIconProvider(provider: IconProviderAdapter | null | undefine
     if (!provider?.load || provider.isReady?.() !== false) return Promise.resolve();
     let pending = loads.get(provider);
     if (!pending) {
-        pending = provider.load().catch((error: unknown) => {
-            loads.delete(provider);
-            console.warn(`[IconProvider] "${provider.id}" could not load:`, error instanceof Error ? error.message : error);
-        });
+        const load: Promise<void> & { status?: string; value?: void } = provider.load().then(
+            () => {
+                // Marked as React marks the promises it reads: `use` of it later returns at once, it never suspends again.
+                load.status = 'fulfilled';
+                load.value = undefined;
+            },
+            (error: unknown) => {
+                loads.delete(provider);
+                console.warn(`[IconProvider] "${provider.id}" could not load:`, error instanceof Error ? error.message : error);
+            },
+        );
+        pending = load;
         loads.set(provider, pending);
     }
     return pending;
+}
+
+/** The load of a provider started before, still going or done (undefined: never started, or failed). */
+function loadOf(provider: IconProviderAdapter | null | undefined): Promise<void> | undefined {
+    return provider ? loads.get(provider) : undefined;
 }
 
 /** True when the provider can resolve its icons now; otherwise it loads it and renders again once it can. */
@@ -177,7 +190,12 @@ export function IconProvider({
     // flash); a later switch loads the new provider before showing it (`setProvider`), so nothing suspends then.
     const firstRender = React.useRef(true);
     React.useEffect(() => { firstRender.current = false; }, []);
-    if (firstRender.current && activeProvider?.isReady?.() === false) React.use(loadIconProvider(activeProvider));
+    // `use` on every first render that waited, its retry included (the provider ready by then): React wants the same
+    // calls to `use` in the render that suspended and in the one that finishes it.
+    const firstLoad = firstRender.current
+        ? (activeProvider?.isReady?.() === false ? loadIconProvider(activeProvider) : loadOf(activeProvider))
+        : undefined;
+    if (firstLoad) React.use(firstLoad);
     const providerWithAliases = React.useMemo(
         () => activeProvider ? createAliasedProvider(activeProvider, normalized.aliases) : null,
         [activeProvider, normalized.aliases]

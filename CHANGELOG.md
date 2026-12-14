@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.27.1] - 2026-12-14
+
+### Fixed
+- `IconProvider` (CR-154): the first render that waited for the package of the active icon provider calls `use()` on
+  the same load also when it is done, so a render React starts again (another update of the app while the package
+  loads) no longer makes React warn "called use() to suspend in a previous render but did not call use() when it
+  finished". The load of a provider is marked fulfilled as React marks the promises it reads.
+
 ## [3.27.0] - 2026-12-13
 
 ### Added
