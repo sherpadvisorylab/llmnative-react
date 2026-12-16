@@ -83,7 +83,8 @@ export const groupModelOptions = (options: ChatbotModelOption[]): Array<{ group?
     return [...sections].map(([group, items]) => ({ group, badge: items.find((item) => item.groupBadge)?.groupBadge, options: items }));
 };
 
-const formatModelPrice = (value: number) => {
+/** A price per 1M tokens as the model menu of `Chatbot` shows it (CR-169: public, for a picker of the app). */
+export const formatModelPrice = (value: number) => {
     if (value === 0) return '0';
     if (value < 0.01) return String(Number(value.toPrecision(2)));
     return String(Number(value.toFixed(value < 1 ? 3 : 2)));
@@ -123,6 +124,11 @@ export interface ChatbotProps {
     /** CR-168: the search row on top of the menu of the `commands`; by default from 10 commands up. */
     commandsSearchable?: boolean;
     models?: ChatbotModelOption[];
+    /**
+     * CR-169: the menu of the models given by the app (e.g. one that picks the effort too), in place of the one of
+     * `models`: the app keeps its value. Placed where the menu of the models is.
+     */
+    modelPicker?: React.ReactNode;
     selectedModel?: string;
     onModelChange?: (id: string) => void;
     /** Testo del trigger del selettore modello quando `selectedModel` è vuoto — default
@@ -185,6 +191,7 @@ export function Chatbot({
     commandsButton,
     commandsSearchable: commandsSearchableProp,
     models = [],
+    modelPicker = undefined,
     selectedModel,
     onModelChange,
     modelPlaceholder,
@@ -563,7 +570,7 @@ export function Chatbot({
                         </>
                     )}
 
-                    {models.length > 0 && (
+                    {modelPicker ?? (models.length > 0 && (
                         // CR-137: the menu of the framework with its search and its groups (sticky headers).
                         <AsyncDropdown<ChatbotModelOption>
                             trigger={{ icon: 'cpu', text: modelLabel ?? modelPlaceholder ?? dict.defaultOption }}
@@ -600,7 +607,7 @@ export function Chatbot({
                                 </>
                             )}
                         />
-                    )}
+                    ))}
 
                     {showSettings && (
                         <>

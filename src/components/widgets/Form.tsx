@@ -152,7 +152,8 @@ const FormContext = createContext<FormProviderProps | null>(null);
 
 // -- Validation context -------------------------------------------------------
 
-interface FieldValidationConstraints {
+/** CR-169: what the `Form` checks on a field before saving or sending. */
+export interface FieldValidationConstraints {
     required?: boolean;
     label?: FieldLabel;
     validator?: (value: FieldValue) => string | undefined | Promise<string | undefined>;
@@ -170,6 +171,8 @@ export const FormValidationContext = createContext<FormValidationContextValue | 
 /**
  * Hook for field components to register themselves for validation and receive
  * their error message. Call it in every field that supports `required`.
+ * CR-169: public, with `useFormContext`, for a field built outside the framework: it takes part in the validation of
+ * the `Form` (required, validator) as the fields of the framework do.
  */
 export const useFieldValidation = (name: string, constraints: FieldValidationConstraints): string | undefined => {
     const ctx = useContext(FormValidationContext);

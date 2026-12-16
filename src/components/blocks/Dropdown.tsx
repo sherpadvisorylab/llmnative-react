@@ -41,11 +41,16 @@ export interface DropdownProps extends MotionUIProps {
     /** CSS positioning strategy. */
     strategy?: "fixed" | "absolute";
     triggerClassName?: string;
+    /** CR-169: attributes of the trigger button (an `id` a label points to, `disabled`, `aria-invalid`…). */
+    triggerProps?: DropdownTriggerProps;
     badgeClassName?: string;
     menuClassName?: string;
     headerClassName?: string;
     footerClassName?: string;
 }
+
+/** CR-169: the attributes an app may set on the trigger button. */
+export type DropdownTriggerProps = Pick<React.ButtonHTMLAttributes<HTMLButtonElement>, 'id' | 'disabled' | 'aria-invalid' | 'aria-label' | 'aria-labelledby' | 'aria-describedby'>;
 
 export type AsyncDropdownLoader<TItem> = (query: string, signal: AbortSignal) => Promise<TItem[]>;
 
@@ -76,6 +81,58 @@ export interface AsyncDropdownProps<TItem> extends Omit<DropdownProps, 'children
     renderGroupHeader?: (group: string, items: TItem[]) => React.ReactNode;
     /** CR-137: a class for the row of an item (e.g. a highlighted free model). */
     getItemClassName?: (item: TItem) => string | undefined;
+    /**
+     * CR-169: the section of an item, a heading above the groups (e.g. "Cloud" above its providers), sticky as they
+     * are. The sections in the order each first appears; a group without a section stays as it is.
+     */
+    getItemSection?: (item: TItem) => string | undefined;
+    /** CR-169: the content of the heading of a section (default: its name). */
+    renderSectionHeader?: (section: string, items: TItem[]) => React.ReactNode;
+    /**
+     * CR-169: more choices, in order (`selectedIds`): a chosen item shows its number, the menu stays open, `onSelect`
+     * gets the item and the app adds it or takes it away.
+     */
+    multiple?: boolean;
+    /** CR-169: with `multiple`, the items chosen, in order. */
+    selectedIds?: string[];
+    /** CR-169: with `multiple`, how many at most: the others cannot be chosen once reached. */
+    max?: number;
+    /**
+     * CR-169: the search on top: `true` (default) always, `false` never, a number only with more items than it (those
+     * loaded without a query). Enter in the search chooses the first item shown.
+     */
+    searchable?: boolean | number;
+    /** CR-169: a first item that chooses none (e.g. "As its skill"), marked when nothing is chosen; hidden while searching. */
+    noneItem?: { label: React.ReactNode; onSelect: () => void };
+    /** CR-169: `field` is the trigger of a form field (as wide as its row, as the other fields); `pill` (default) as today. */
+    appearance?: 'pill' | 'field';
+    /** CR-169: the field is in error (its border, `aria-invalid`). */
+    invalid?: boolean;
+    /** CR-169: what the field shows before its trigger, e.g. the choices of `multiple` as chips. */
+    renderSelected?: () => React.ReactNode;
+    /**
+     * CR-169: the chosen ids `loadItems` does not give (no longer offered), as items, shown in their own group so they
+     * can be seen and taken away. Without it they are not shown.
+     */
+    getMissingItem?: (id: string) => TItem;
+    /** CR-169: the name of the group of the items no longer offered. */
+    missingGroupLabel?: string;
+}
+
+/**
+ * CR-169: the items that match a query, for a `loadItems`: by their text, or all the items of a group or a section
+ * whose name matches. Case and accents do not count.
+ */
+export function searchDropdownItems<TItem>(items: readonly TItem[], query: string, { text, group, section }: {
+    text: (item: TItem) => string;
+    group?: (item: TItem) => string | undefined;
+    section?: (item: TItem) => string | undefined;
+}): TItem[] {
+    const fold = (value: string) => value.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const typed = fold(query.trim());
+    if (!typed) return [...items];
+    const matches = (value: string | undefined) => Boolean(value) && fold(value!).includes(typed);
+    return items.filter((item) => matches(text(item)) || matches(group?.(item)) || matches(section?.(item)));
 }
 
 interface DropdownButtonProps extends Pick<MotionUIProps, 'motion'> {
@@ -90,6 +147,8 @@ interface DropdownButtonProps extends Pick<MotionUIProps, 'motion'> {
     open?: boolean;
     menuId?: string;
     buttonRef?: React.RefObject<HTMLButtonElement | null>;
+    /** CR-169: attributes of the button. */
+    triggerProps?: DropdownTriggerProps;
 }
 
 /** A secondary action of a menu item: an icon at its end, shown on hover or focus (CR-107). */
@@ -155,6 +214,7 @@ export const Dropdown = ({
                              before                = undefined,
                              after               = undefined,
                              triggerClassName   = undefined,
+                             triggerProps       = undefined,
                              menuClassName          = undefined,
                              badgeClassName         = undefined,
                              headerClassName        = undefined,
@@ -252,7 +312,7 @@ export const Dropdown = ({
         );
     }
 
-    const Button = renderToggle ? <DropdownButton className={triggerClassName} badge={badge} badgeClassName={badgeClassName} motion={motionConfig} title={isDropdownToggler(trigger) ? trigger.title : undefined} onToggle={() => updateOpen(!open)} open={open} menuId={menuId} buttonRef={triggerRef}>
+    const Button = renderToggle ? <DropdownButton className={triggerClassName} {...(triggerProps ? { triggerProps } : {})} badge={badge} badgeClassName={badgeClassName} motion={motionConfig} title={isDropdownToggler(trigger) ? trigger.title : undefined} onToggle={() => updateOpen(!open)} open={open} menuId={menuId} buttonRef={triggerRef}>
         {isDropdownToggler(trigger)
             ? <>
                 {/* The icon keeps its size in a narrow trigger: the text is what gets cut. */}
@@ -363,6 +423,18 @@ export function AsyncDropdown<TItem>({
     getItemGroup = undefined,
     renderGroupHeader = undefined,
     getItemClassName = undefined,
+    getItemSection = undefined,
+    renderSectionHeader = undefined,
+    multiple = false,
+    selectedIds = undefined,
+    max = undefined,
+    searchable = true,
+    noneItem = undefined,
+    appearance = 'pill',
+    invalid = false,
+    renderSelected = undefined,
+    getMissingItem = undefined,
+    missingGroupLabel = undefined,
     ...dropdownProps
 }: AsyncDropdownProps<TItem>) {
     const common = useI18n('common');
@@ -371,10 +443,14 @@ export function AsyncDropdown<TItem>({
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
     const [query, setQuery] = React.useState('');
     const [items, setItems] = React.useState<TItem[]>([]);
+    // CR-169: how many items there are without a query (a `searchable` number compares to it), once read.
+    const [total, setTotal] = React.useState<number | null>(null);
     const [loading, setLoading] = React.useState(false);
     const [error, setError] = React.useState<unknown>(null);
     const requestRef = React.useRef(0);
     const open = staticOpen || (controlledOpen ?? uncontrolledOpen);
+    const withSearch = typeof searchable === 'number' ? (total ?? 0) > searchable || query !== '' : searchable;
+    const chosen = React.useMemo(() => (multiple ? selectedIds ?? [] : selectedId ? [selectedId] : []), [multiple, selectedIds, selectedId]);
 
     const setOpen = React.useCallback((nextOpen: boolean) => {
         if (controlledOpen === undefined) setUncontrolledOpen(nextOpen);
@@ -391,7 +467,10 @@ export function AsyncDropdown<TItem>({
             setError(null);
             void loadItems(query, controller.signal)
                 .then((nextItems) => {
-                    if (!controller.signal.aborted && requestId === requestRef.current) setItems(nextItems);
+                    if (!controller.signal.aborted && requestId === requestRef.current) {
+                        setItems(nextItems);
+                        if (!query) setTotal(nextItems.length);
+                    }
                 })
                 .catch((nextError: unknown) => {
                     if (!controller.signal.aborted && requestId === requestRef.current) {
@@ -409,92 +488,168 @@ export function AsyncDropdown<TItem>({
 
     // Opened: the search takes the cursor (the menu stays mounted while closed, so `autoFocus` alone is not enough).
     React.useEffect(() => {
-        if (!open || staticOpen) return;
+        if (!open || staticOpen || !withSearch) return;
         // Again a moment later: the menu becomes visible once it is placed, and a hidden input takes no focus.
         const timers = [0, 60, 150].map((delay) => window.setTimeout(() => {
             if (document.activeElement !== inputRef.current) inputRef.current?.focus();
         }, delay));
         return () => timers.forEach((timer) => window.clearTimeout(timer));
-    }, [open, staticOpen]);
+    }, [open, staticOpen, withSearch]);
 
-    /** The items in their groups, in the order each group first appears; ungrouped items first. */
-    const groups = React.useMemo(() => {
-        if (!getItemGroup) return null;
-        const ordered: Array<{ group?: string; items: TItem[] }> = [];
-        for (const item of items) {
-            const group = getItemGroup(item) || undefined;
-            let entry = ordered.find((candidate) => candidate.group === group);
+    // CR-169: the chosen items no longer offered, in their own group first (only without a query, once the items are read).
+    const missing = React.useMemo(() => (getMissingItem && !query && total !== null && !loading
+        ? chosen.filter((id) => !items.some((item) => getItemId(item) === id)).map(getMissingItem)
+        : []), [getMissingItem, query, total, loading, chosen, items, getItemId]);
+
+    /** The items in their sections and groups, in the order each first appears; ungrouped items first. */
+    const sections = React.useMemo(() => {
+        type Group = { group?: string; items: TItem[]; missing?: boolean };
+        const ordered: Array<{ section?: string; groups: Group[] }> = [];
+        const place = (item: TItem, section: string | undefined, group: string | undefined, isMissing = false) => {
+            let entry = ordered.find((candidate) => candidate.section === section);
             if (!entry) {
-                entry = { group, items: [] };
-                if (group === undefined) ordered.unshift(entry); else ordered.push(entry);
+                entry = { section, groups: [] };
+                if (section === undefined) ordered.unshift(entry); else ordered.push(entry);
             }
-            entry.items.push(item);
-        }
+            let inGroup = entry.groups.find((candidate) => candidate.group === group && Boolean(candidate.missing) === isMissing);
+            if (!inGroup) {
+                inGroup = { group, items: [], ...(isMissing ? { missing: true } : {}) };
+                if (group === undefined && !isMissing) entry.groups.unshift(inGroup); else entry.groups.push(inGroup);
+            }
+            inGroup.items.push(item);
+        };
+        for (const item of missing) place(item, undefined, missingGroupLabel, true);
+        for (const item of items) place(item, getItemSection?.(item) || undefined, getItemGroup?.(item) || undefined);
+        // The group of the missing ones before every other.
+        const root = ordered.find((entry) => entry.section === undefined);
+        if (root) root.groups.sort((left, right) => Number(Boolean(right.missing)) - Number(Boolean(left.missing)));
         return ordered;
-    }, [items, getItemGroup]);
+    }, [items, missing, getItemGroup, getItemSection, missingGroupLabel]);
+    /** The items as they are shown, top to bottom (Enter chooses the first). */
+    const shown = React.useMemo(() => sections.flatMap((entry) => entry.groups.flatMap((group) => group.items)), [sections]);
 
     const handleSelect = React.useCallback(async (item: TItem) => {
         const selectionAccepted = await onSelect(item);
-        if (closeOnSelect && selectionAccepted !== false) setOpen(false);
-    }, [closeOnSelect, onSelect, setOpen]);
+        // With more choices the menu stays open to choose the next.
+        if (closeOnSelect && !multiple && selectionAccepted !== false) setOpen(false);
+    }, [closeOnSelect, multiple, onSelect, setOpen]);
+    const full = multiple && max !== undefined && chosen.length >= max;
 
-    return (
+    const field = appearance === 'field';
+    const fieldTrigger = cn(
+        'flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border bg-background px-3 py-1 text-left text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:cursor-not-allowed disabled:opacity-50',
+        invalid ? 'border-destructive focus-visible:ring-destructive/20' : 'border-input focus-visible:ring-ring',
+    );
+    // With what is chosen shown in the field, the box is the field and the trigger is plain inside it.
+    const boxed = field && renderSelected !== undefined;
+    const plainTrigger = 'flex h-7 w-full min-w-0 items-center justify-between gap-2 rounded px-1 text-left text-sm focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50';
+
+    const menu = (
         <Dropdown
             {...dropdownProps}
+            {...(field ? {
+                className: cn(boxed ? 'relative min-w-[8rem] flex-1 text-left' : 'relative block w-full text-left', dropdownProps.className),
+                triggerClassName: cn(boxed ? plainTrigger : fieldTrigger, dropdownProps.triggerClassName),
+            } : {})}
+            {...(invalid ? { triggerProps: { 'aria-invalid': true, ...dropdownProps.triggerProps } } : {})}
             // AsyncDropdown owns its asynchronous acceptance contract below; do not let the
             // generic item handler close it before `onSelect` can return false.
             closeOnSelect={false}
             staticOpen={staticOpen}
             open={open}
             onOpenChange={setOpen}
-            header={(
-                <>
-                    <div className="relative">
-                        <Icon name="search" size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
-                        <input
-                            ref={inputRef}
-                            autoFocus
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            placeholder={searchPlaceholder ?? common.search}
-                            className={cn('w-full rounded-md border border-border/60 bg-background py-1.5 pl-8 pr-2 text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground focus:border-primary/50', inputClassName)}
-                        />
-                    </div>
-                    {header}
-                </>
-            )}
-            headerClassName={cn('px-3 pt-2', headerClassName)}
+            {...(withSearch || header ? {
+                header: (
+                    <>
+                        {withSearch && (
+                            <div className="relative">
+                                <Icon name="search" size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
+                                <input
+                                    ref={inputRef}
+                                    autoFocus
+                                    value={query}
+                                    onChange={(event) => setQuery(event.target.value)}
+                                    onKeyDown={(event) => {
+                                        // CR-169: Enter chooses the first item shown.
+                                        if (event.key !== 'Enter' || loading) return;
+                                        const first = shown.find((item) => !(full && !chosen.includes(getItemId(item))));
+                                        if (!first) return;
+                                        event.preventDefault();
+                                        void handleSelect(first);
+                                        if (multiple) setQuery('');
+                                    }}
+                                    placeholder={searchPlaceholder ?? common.search}
+                                    aria-label={searchPlaceholder ?? common.search}
+                                    className={cn('w-full rounded-md border border-border/60 bg-background py-1.5 pl-8 pr-2 text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground focus:border-primary/50', inputClassName)}
+                                />
+                            </div>
+                        )}
+                        {header}
+                    </>
+                ),
+                headerClassName: cn('px-3 pt-2', headerClassName),
+            } : {})}
             footer={footer}
         >
+            {noneItem && !query && (
+                <DropdownItem
+                    onClick={() => { noneItem.onSelect(); if (closeOnSelect && !multiple) setOpen(false); }}
+                    className={cn(chosen.length === 0 && 'bg-accent text-accent-foreground', chosen.length === 0 && selectedClassName)}
+                >
+                    {noneItem.label}
+                </DropdownItem>
+            )}
             {loading ? (
                 <div className="px-2 py-3 text-center text-sm text-muted-foreground">{loadingState ?? common.loading}</div>
             ) : error ? (
                 <div className="px-2 py-3 text-center text-sm text-destructive">{errorState?.(error) ?? (error instanceof Error ? error.message : common.noDataFound)}</div>
-            ) : items.length === 0 ? (
+            ) : shown.length === 0 ? (
                 <div className="px-2 py-3 text-center text-sm text-muted-foreground">{emptyState ?? common.noDataFound}</div>
             ) : (() => {
                 const row = (item: TItem) => {
                     const itemId = getItemId(item);
+                    const at = chosen.indexOf(itemId);
+                    const blocked = full && at < 0;
                     return (
                         <DropdownItem
                             key={itemId}
-                            onClick={() => { void handleSelect(item); }}
-                            className={cn(getItemClassName?.(item), itemId === selectedId && 'bg-accent text-accent-foreground', selectedClassName)}
+                            onClick={() => { if (!blocked) void handleSelect(item); }}
+                            className={cn(getItemClassName?.(item), at >= 0 && 'bg-accent text-accent-foreground', at >= 0 && selectedClassName, blocked && 'cursor-not-allowed opacity-50')}
                         >
-                            {renderItem(item)}
+                            {multiple ? (
+                                <span className="flex min-w-0 flex-1 items-center gap-2" aria-disabled={blocked || undefined}>
+                                    {at >= 0
+                                        ? <span data-order={at + 1} className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] leading-none text-primary-foreground">{at + 1}</span>
+                                        : <span className="inline-block w-4 shrink-0" />}
+                                    {renderItem(item)}
+                                </span>
+                            ) : renderItem(item)}
                         </DropdownItem>
                     );
                 };
-                if (!groups) return items.map(row);
-                return groups.map(({ group, items: groupItems }) => group === undefined
-                    ? <React.Fragment key="">{groupItems.map(row)}</React.Fragment>
+                const groupNodes = (groups: Array<{ group?: string; items: TItem[]; missing?: boolean }>) => groups.map(({ group, items: groupItems, missing: isMissing }) => group === undefined
+                    ? <React.Fragment key={isMissing ? '__missing' : ''}>{groupItems.map(row)}</React.Fragment>
                     : (
-                        <DropdownSection key={group} label={renderGroupHeader ? renderGroupHeader(group, groupItems) : group} ariaLabel={group}>
+                        <DropdownSection key={`${isMissing ? '__missing:' : ''}${group}`} label={!isMissing && renderGroupHeader ? renderGroupHeader(group, groupItems) : group} ariaLabel={group}>
                             {groupItems.map(row)}
+                        </DropdownSection>
+                    ));
+                return sections.map(({ section, groups }) => section === undefined
+                    ? <React.Fragment key="">{groupNodes(groups)}</React.Fragment>
+                    : (
+                        <DropdownSection key={`section:${section}`} label={renderSectionHeader ? renderSectionHeader(section, groups.flatMap((group) => group.items)) : section} ariaLabel={section}>
+                            {groupNodes(groups)}
                         </DropdownSection>
                     ));
             })()}
         </Dropdown>
+    );
+    if (!boxed) return menu;
+    return (
+        <div className={cn('flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border bg-background px-2 py-1 text-sm shadow-sm transition-colors focus-within:ring-1', invalid ? 'border-destructive focus-within:ring-destructive/20' : 'border-input focus-within:ring-ring')}>
+            {renderSelected!()}
+            {menu}
+        </div>
     );
 }
 
@@ -509,7 +664,8 @@ export const DropdownButton = ({
                                    onToggle     = undefined,
                                    open         = false,
                                    menuId       = undefined,
-                                   buttonRef    = undefined
+                                   buttonRef    = undefined,
+                                   triggerProps = undefined,
 }: DropdownButtonProps) => {
     const theme = useTheme("dropdown");
     const motion = usePressMotion(false, {cursor: "pointer"}, motionConfig ?? theme.Dropdown.motion?.press ?? 'press');
@@ -524,6 +680,7 @@ export const DropdownButton = ({
             aria-haspopup="menu"
             aria-expanded={open}
             aria-controls={menuId}
+            {...triggerProps}
             onClick={onToggle}
             {...motion.pressHandlers}
             onKeyDown={(e) => {

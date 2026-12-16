@@ -38,7 +38,7 @@ vi.mock('../../../src/Theme', () => ({
     ThemeProvider: ({ children }: any) => children,
 }));
 
-import Form from '../../../src/components/widgets/Form';
+import Form, { useFieldValidation, useFormContext } from '../../../src/components/widgets/Form';
 import { ActionButton } from '../../../src/components/ui/Buttons';
 import { Input, Tel, TextArea } from '../../../src/components/ui/fields/Input';
 import { UploadImage } from '../../../src/components/ui/fields/Upload';
@@ -891,5 +891,46 @@ describe('Input â€” Tel and the attributes of a code', () => {
         expect(code.maxLength).toBe(6);
         expect(code.pattern).toBe('[0-9]{6}');
         expect(code.autocomplete).toBe('one-time-code');
+    });
+});
+
+// -- CR-169: a field built outside the framework -------------------------------
+
+describe('Form — a field built outside the framework (CR-169)', () => {
+    /** An app's own field: its value through useFormContext, its validation through useFieldValidation. */
+    function OwnField({ name, label, required }: { name: string; label: string; required?: boolean }) {
+        const { value, handleChange } = useFormContext({ name });
+        const error = useFieldValidation(name, { required, label });
+        return (
+            <div>
+                <button type="button" onClick={() => handleChange({ target: { name, value: ['m1', 'm2'] } } as never)}>{label}</button>
+                <span data-testid="own-value">{JSON.stringify(value)}</span>
+                {error && <span role="alert">{error}</span>}
+            </div>
+        );
+    }
+    function OwnForm({ onSubmit }: { onSubmit: (args: { record: Record<string, unknown> }) => void }) {
+        const form = useFormController();
+        return (
+            <>
+                <ActionButton label="Send" onClick={() => { void form.save(); }} />
+                <Form controller={form} appearance="empty" defaultValues={{ models: [] }} onSubmit={onSubmit}>
+                    <OwnField name="models" label="Models" required />
+                </Form>
+            </>
+        );
+    }
+
+    it('blocks the form while empty and required, with the error of the framework; its value reaches the record', async () => {
+        const onSubmit = vi.fn();
+        renderWithProviders(<OwnForm onSubmit={onSubmit} />);
+        fireEvent.click(screen.getByRole('button', { name: /send/i }));
+        await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+        expect(onSubmit).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Models' }));
+        await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: /send/i }));
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+        expect(onSubmit.mock.calls[0][0]).toEqual({ record: { models: ['m1', 'm2'] } });
     });
 });

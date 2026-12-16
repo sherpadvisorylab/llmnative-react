@@ -1,5 +1,5 @@
 import React from 'react';
-import { AsyncDropdown, DropdownSelect, Form, Icon } from '@llmnative/react';
+import { AsyncDropdown, DropdownSelect, Form, Icon, searchDropdownItems } from '@llmnative/react';
 import PageLayout from '../../showcase/page';
 import Section from '../../docs-kit/page/Section';
 import PropDocsTable from '../../docs-kit/docs/PropDocsTable';
@@ -48,6 +48,13 @@ export default function AsyncDropdownPage() {
         { name: 'wrapperClassName / className / triggerClassName / menuClassName', type: 'string', description: 'Standard UIProps and Dropdown styling overrides.' },
         { name: 'inputClassName / selectedClassName', type: 'string', description: 'Style overrides for the search field and current result.', control: 'text' },
         { name: 'motion', type: 'MotionReference', description: 'Standard framework motion override.' },
+        { name: 'getItemSection / renderSectionHeader', type: '(item) => string | undefined / (section, items) => ReactNode', description: 'CR-169: a sticky heading above the groups (e.g. "Cloud" above its providers).' },
+        { name: 'multiple / selectedIds / max', type: 'boolean / string[] / number', description: 'CR-169: more choices in order: numbered, the menu stays open, no more than max.' },
+        { name: 'searchable', type: 'boolean | number', default: 'true', description: 'CR-169: the search on top, never, or only past that many items. Enter chooses the first item shown.' },
+        { name: 'noneItem', type: '{ label: ReactNode; onSelect: () => void }', description: 'CR-169: a first item that chooses none, marked when nothing is chosen.' },
+        { name: 'appearance / invalid / renderSelected', type: '"pill" | "field" / boolean / () => ReactNode', default: '"pill"', description: 'CR-169: the trigger of a form field, in error, with the choices shown before it.' },
+        { name: 'getMissingItem / missingGroupLabel', type: '(id) => TItem / string', description: 'CR-169: the chosen ids no longer offered, kept in their own group.' },
+        { name: 'triggerProps', type: 'DropdownTriggerProps', description: 'CR-169: id, disabled and aria attributes of the trigger button (Dropdown).' },
     ], []);
 
     const playground = React.useMemo<PlaygroundConfig>(() => ({
@@ -145,6 +152,27 @@ export default function AsyncDropdownPage() {
 
 <AsyncDropdown loadItems={…} getItemId={…} renderItem={…} getItemGroup={(item) => item.provider} onSelect={…} />`}
             />
+            <Section
+                title="Sections, more choices, a field (CR-169)"
+                description="getItemSection puts the groups under a sticky section. multiple chooses more items in order, numbered, with max; renderSelected shows them in a field (appearance=&quot;field&quot;). searchable={5} shows the search only past five items, Enter chooses the first; noneItem chooses none. searchDropdownItems filters by text, group or section for a loadItems. With useFormContext and useFieldValidation the same field joins the validation of a Form, as DropdownSelect does."
+                preview={<div className="min-h-80 w-full max-w-md pt-3"><ModelsFieldDemo /></div>}
+                code={`const load = async (query: string) => searchDropdownItems(models, query, {
+    text: (m) => m.label, group: (m) => m.provider, section: (m) => m.where,
+});
+
+<AsyncDropdown
+  appearance="field"
+  multiple max={3} selectedIds={ids}
+  renderSelected={() => ids.map((id, at) => <Chip key={id}>{at + 1} {nameOf(id)}</Chip>)}
+  trigger="Add a model"
+  searchable={5}
+  loadItems={load}
+  getItemId={(m) => m.id} renderItem={(m) => m.label}
+  getItemGroup={(m) => m.provider} getItemSection={(m) => m.where}
+  onSelect={(m) => setIds(toggle(ids, m.id))}
+  footer={<EffortRow />}
+/>`}
+            />
             <PropDocsTable props={props} title="Properties" />
         </PageLayout>
     );
@@ -156,5 +184,43 @@ function WorkspaceRow({ item }: { item: Workspace }) {
             <Icon name={item.icon} size={16} className="shrink-0 text-muted-foreground" />
             <span className="min-w-0"><span className="block truncate font-medium">{item.name}</span><span className="block truncate text-xs text-muted-foreground">{item.description}</span></span>
         </span>
+    );
+}
+
+type ModelItem = { id: string; label: string; provider: string; where: string };
+const models: ModelItem[] = [
+    ...['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'].map((model) => ({ id: `anthropic/${model}`, label: model, provider: 'Anthropic', where: 'Cloud' })),
+    ...['gemini-3.5-flash', 'gemini-4-argon'].map((model) => ({ id: `vertex/${model}`, label: model, provider: 'Vertex AI', where: 'Cloud' })),
+    ...['haiku', 'sonnet', 'opus'].map((model) => ({ id: `runner/${model}`, label: model, provider: 'Claude Code', where: 'Runner' })),
+];
+
+/** CR-169: more models in order in a field, under their sections and groups, with a footer. */
+function ModelsFieldDemo() {
+    const [ids, setIds] = React.useState<string[]>(['anthropic/claude-sonnet-5-5']);
+    const load = React.useCallback(async (query: string) => searchDropdownItems(models, query, { text: (item) => item.label, group: (item) => item.provider, section: (item) => item.where }), []);
+    const nameOf = (id: string) => models.find((item) => item.id === id)?.label ?? id;
+    return (
+        <AsyncDropdown
+            appearance="field"
+            multiple
+            max={3}
+            selectedIds={ids}
+            renderSelected={() => ids.map((id, at) => (
+                <span key={id} className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-sm">
+                    <span className="text-xs text-muted-foreground">{at + 1}</span>{nameOf(id)}
+                    <button type="button" aria-label={`Remove ${nameOf(id)}`} onClick={() => setIds(ids.filter((item) => item !== id))}><Icon name="x" size={12} /></button>
+                </span>
+            ))}
+            trigger={<span className="text-muted-foreground">Add a model</span>}
+            searchable={5}
+            debounceMs={0}
+            loadItems={load}
+            getItemId={(item) => item.id}
+            renderItem={(item) => item.label}
+            getItemGroup={(item) => item.provider}
+            getItemSection={(item) => item.where}
+            onSelect={(item) => setIds((before) => (before.includes(item.id) ? before.filter((id) => id !== item.id) : [...before, item.id]))}
+            footer={<div className="px-3 py-2 text-xs text-muted-foreground">A footer of the app (e.g. the effort)</div>}
+        />
     );
 }

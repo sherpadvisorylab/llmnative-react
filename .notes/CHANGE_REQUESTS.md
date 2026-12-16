@@ -160,6 +160,55 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-169 — AsyncDropdown: il menu di selezione completo
+
+**Stato:** ✅ done (3.30.0)
+**Issue:** [#150](https://github.com/sherpadvisorylab/llmnative-react/issues/150)
+**Priorità:** Media
+**Dipende da:** —
+
+### Motivazione
+
+Richiesta dal consumer `@llmnative/agentico` (CR-065): una sola scelta del modello in tutte le app (pannello,
+compositore della chat, pagine delle app), specializzata su `AsyncDropdown` con lo sforzo nel footer. Mancavano due
+livelli di gruppi, più scelte in ordine, una ricerca solo con molte voci, una voce "nessuno", un trigger da campo e,
+per un campo costruito fuori dal framework, la validazione del `Form` (`useFieldValidation` non era pubblico).
+`Dropdown` resta il menu semplice; `Select`/`Autocomplete` restano campi a sé.
+
+### Scope
+
+1. `getItemSection`, `renderSectionHeader`: sezioni sopra i gruppi, sticky (`DropdownSection` annidate).
+2. `multiple`, `selectedIds`, `max`: numero d'ordine, menu aperto, oltre `max` nessuna scelta.
+3. `searchable: boolean | number`; Invio sceglie la prima voce mostrata; `searchDropdownItems` (testo, gruppo, sezione).
+4. `noneItem: { label, onSelect }` (invece di `onSelect(null)`, per non cambiare il tipo di `onSelect`).
+5. `appearance: 'field'`, `invalid`, `renderSelected`; `Dropdown.triggerProps` (`id`, `disabled`, `aria-*`).
+6. `getMissingItem`, `missingGroupLabel`: scelte non più offerte in un gruppo in testa.
+7. `useFieldValidation`, `FieldValidationConstraints` pubblici.
+8. `llms-full.txt`, showcase (sezione "Sections, more choices, a field"), CHANGELOG, test.
+   Correzione: `selectedClassName` solo sulla voce scelta (era su tutte; nessun consumer la usava).
+9. `Chatbot.modelPicker` (la scelta del modello dell'app nel compositore) e `formatModelPrice` pubblico.
+
+### Criteri di accettazione
+
+1. **AC1:** Con `getItemSection` le voci stanno sotto sezione e gruppo, intestazioni sticky.
+2. **AC2:** Con `multiple` numero d'ordine, menu aperto dopo un clic, `max` rispettato.
+3. **AC3:** `searchable={8}`: ricerca solo oltre 8 voci; Invio sceglie la prima.
+4. **AC4:** `noneItem` per primo, il suo `onSelect` arriva all'app.
+5. **AC5:** `appearance="field"` + `invalid`: largo come i campi, in errore, nominato da un `<label htmlFor>`.
+6. **AC6:** Un campo esterno con `useFormContext` + `useFieldValidation` `required` blocca il `Form` e mostra l'errore.
+7. **AC7:** Senza le nuove prop `AsyncDropdown` (e il menu dei modelli di `Chatbot`) è identico a oggi.
+8. **AC8:** Con `modelPicker` il compositore mostra quello al posto del suo menu e invia `selectedModel`.
+
+### Checklist
+
+- [x] `AsyncDropdown` (sezioni, multiple, searchable, noneItem, field, missing), `Dropdown.triggerProps`
+- [x] `useFieldValidation` pubblico
+- [x] `Chatbot.modelPicker`, `formatModelPrice` pubblico
+- [x] Test (9 in `AsyncDropdown.cr169.test.tsx`, 1 in `Form.test.tsx`, 1 in `Chatbot.test.tsx`), `llms-full.txt`, showcase, CHANGELOG
+- [x] Rilascio 3.30.0
+
+---
+
 ## CR-168 — Chatbot: comandi "/" con etichetta, gruppi e ricerca
 
 **Stato:** ✅ done (3.29.0)
@@ -8566,5 +8615,3 @@ interface AsyncDropdownProps<TItem> extends Omit<DropdownProps, 'children' | 'he
 - [x] Export pubblico da `@llmnative/react`
 - [x] Commit e push
 - [x] Aggiornare docs di riferimento
-
----

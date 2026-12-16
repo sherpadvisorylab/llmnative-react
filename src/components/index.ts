@@ -88,8 +88,8 @@ export type { AccountMenuProps, AccountMenuItem } from './blocks/AccountMenu';
 export { PageBarProvider, PageBar, PageTitle } from './blocks/PageBar';
 export type { PageBarProps, PageTitleProps, PageTitleLink } from './blocks/PageBar';
 
-export { default as Form, useFormContext } from './widgets/Form';
-export type { FieldLabel, FormFieldProps, FormProps, FormDangerZone, FormDeleteArgs, FormDeleteHandler, FormFinallyArgs, FormFinallyHandler, FormSaveArgs, FormSaveHandler, FormSaveProps, FormSubmitArgs, FormSubmitHandler, FormSubmitProps, ChangeHandler, FieldOnChange } from './widgets/Form';
+export { default as Form, useFormContext, useFieldValidation } from './widgets/Form';
+export type { FieldLabel, FieldValidationConstraints, FormFieldProps, FormProps, FormDangerZone, FormDeleteArgs, FormDeleteHandler, FormFinallyArgs, FormFinallyHandler, FormSaveArgs, FormSaveHandler, FormSaveProps, FormSubmitArgs, FormSubmitHandler, FormSubmitProps, ChangeHandler, FieldOnChange } from './widgets/Form';
 export { FormControllerContext, useFormActions, useFormController } from './widgets/form-controller';
 export type { FormActionEvent, FormController, FormControllerActions, FormControllerState, FormDraftStatus } from './widgets/form-controller';
 export { default as Grid } from './widgets/Grid';

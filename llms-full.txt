@@ -1774,6 +1774,49 @@ CR-137: `renderGroupHeader(group, items)` (contenuto dell'intestazione di un gru
 `getItemClassName(item)` (classe di una riga). Il picker dei modelli di `Chatbot` è un `AsyncDropdown`: cerca per
 nome, valore e gruppo, con i gruppi, il loro `groupBadge` e i prezzi; il raggruppamento vive solo in `AsyncDropdown`.
 
+### AsyncDropdown, il menu di selezione completo (CR-169)
+
+`Dropdown` è il menu semplice; `AsyncDropdown` il menu di selezione, che un'app o un pacchetto specializza (es. la
+scelta del modello di Agentico). `Select`/`Autocomplete` restano campi a sé.
+
+```tsx
+const load = async (query: string) => searchDropdownItems(models, query, {
+  text: (m) => m.label, group: (m) => m.provider, section: (m) => m.where,   // un gruppo/sezione per nome: tutte le sue voci
+});
+
+<AsyncDropdown
+  appearance="field" invalid={Boolean(error)} triggerProps={{ id }}        // trigger da campo: largo, in errore, con id
+  multiple max={3} selectedIds={ids}                                       // più scelte in ordine, numerate
+  renderSelected={() => ids.map((id, at) => <Chip key={id}>{at + 1} {nameOf(id)}</Chip>)}
+  searchable={8}                                                           // ricerca solo oltre 8 voci; Invio = la prima
+  noneItem={{ label: 'Come la skill', onSelect: () => setIds([]) }}        // prima voce "nessuno"
+  getItemSection={(m) => m.where} getItemGroup={(m) => m.provider}         // due livelli di intestazioni sticky
+  getMissingItem={(id) => ({ id, label: id })} missingGroupLabel="Scelti prima"   // scelte non più offerte
+  loadItems={load} getItemId={(m) => m.id} renderItem={(m) => m.label}
+  onSelect={(m) => setIds(toggle(ids, m.id))}
+  footer={<EffortRow />}
+/>
+```
+
+`Chatbot.modelPicker` mette nel compositore la scelta del modello dell'app al posto del menu di `models` (es.
+`ChatModelPicker` di Agentico, con lo sforzo della chat). Il modello inviato resta `selectedModel`: l'app lo aggiorna
+da `onModelChange` del suo menu. `formatModelPrice(n)` scrive un prezzo come il menu di `Chatbot`.
+
+- `getItemSection` / `renderSectionHeader`: una sezione sopra i gruppi, sticky come loro.
+- `multiple`, `selectedIds`, `max`: le voci scelte hanno il numero d'ordine, il menu resta aperto, `onSelect` riceve
+  la voce (l'app aggiunge o toglie); raggiunto `max` le altre non si scelgono.
+- `searchable`: `true` (default, come prima), `false`, o un numero (solo oltre quel numero di voci senza ricerca).
+- `noneItem: { label, onSelect }`: prima voce, segnata senza scelta, nascosta mentre si cerca.
+- `appearance: 'pill' | 'field'`, `invalid`, `renderSelected`: il trigger da campo di form (le scelte prima del trigger).
+- `getMissingItem`, `missingGroupLabel`: le scelte che `loadItems` non dà più, in un gruppo in testa.
+- `Dropdown.triggerProps` (`DropdownTriggerProps`): `id`, `disabled`, `aria-*` del pulsante.
+- `searchDropdownItems(items, query, { text, group?, section? })`: il filtro per un `loadItems` (maiuscole e accenti
+  non contano).
+
+**Un campo costruito fuori dal framework.** `useFormContext({ name })` (valore e `handleChange`) e
+`useFieldValidation(name, { required, label, validator })` (tipo `FieldValidationConstraints`) sono pubblici: il campo
+partecipa alla validazione del `Form` come quelli del framework, come fa `DropdownSelect`.
+
 ### Pagina dei connettori AI (CR-134)
 
 ```tsx

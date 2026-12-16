@@ -113,6 +113,24 @@ describe('Chatbot', () => {
         expect(onSubmit.mock.calls[0][0]).toMatchObject({ model: 'anthropic/claude-sonnet-4-0' });
     });
 
+    it('puts the model picker of the app in place of its own menu, and still submits the model picked (CR-169)', () => {
+        const onSubmit = vi.fn();
+        renderWithProviders(
+            <ControlledChatbot
+                onSubmit={onSubmit}
+                value="hi"
+                models={[{ label: 'Claude Sonnet', value: 'anthropic/claude-sonnet-4-0' }]}
+                selectedModel="anthropic/claude-sonnet-4-0"
+                modelPicker={<span data-testid="app-picker">mine</span>}
+            />
+        );
+
+        expect(screen.getByTestId('app-picker')).toBeTruthy();
+        expect(screen.queryByText('Claude Sonnet')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: /Run/i }));
+        expect(onSubmit.mock.calls[0][0]).toMatchObject({ model: 'anthropic/claude-sonnet-4-0' });
+    });
+
     it('shows the name of the model picked, and the badge of each group on the right of its header (CR-121)', async () => {
         const opaque = JSON.stringify({ provider: 'claude-code', model: 'claude-opus-5-5' });
         renderWithProviders(

@@ -31,6 +31,7 @@
 
 | CR | State | Evidence |
 |----|-------|----------|
+| CR-169 | Done | `AsyncDropdown` è il menu di selezione completo: sezioni sticky sopra i gruppi, `multiple`/`selectedIds`/`max`, `searchable` (anche da un numero di voci; Invio = la prima), `noneItem`, `appearance: 'field'` con `invalid`/`renderSelected`, `getMissingItem`/`missingGroupLabel`; `searchDropdownItems`; `Dropdown.triggerProps`; `useFieldValidation` pubblico; `Chatbot.modelPicker`, `formatModelPrice` pubblico. Fix `selectedClassName`. Test: 11 nuovi (1238 verdi). Released in 3.30.0. Issue #150. |
 | CR-168 | Done | Comandi "/" del `Chatbot`: `EditorCommand.label` (`/label`) e `avatar`, un'intestazione per `group`, riga di ricerca di `ContextMenu.searchable` (`commandsSearchable`, `searchPlaceholder`, dizionario `prompt.commandsSearch`); il menu si apre sopra la riga quando sotto non c'è spazio (`menuPlacement`). Test: 5 nuovi (1227 verdi). Released in 3.29.0. Issue #149. |
 | CR-167 | Done | `Chatbot.header`: una fascia in testa al compositore, dentro il bordo e sopra la textarea (es. l'agente della chat con la X per uscirne); `headerClassName`, tema `Prompt.headerClassName`. Test: 2 nuovi (1222 verdi). Released in 3.28.0. Issue #148. |
 | CR-165 | Done | `Chatbot.commandsButton`: un pulsante nella barra del compositore apre il menu dei comandi (trigger scritto al cursore, fuoco alla textarea). Test: 2 nuovi (1217 verdi). Released in 3.27.0. Issue #146. |

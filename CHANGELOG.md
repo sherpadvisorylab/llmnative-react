@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.30.0] - 2026-12-16
+
+### Added
+
+- CR-169 (#150): `AsyncDropdown` is the complete selection menu: `getItemSection` / `renderSectionHeader` (a sticky
+  section above the groups), `multiple` with `selectedIds` and `max` (more choices in order, numbered, the menu stays
+  open), `searchable` (`boolean | number`: the search always, never, or past a number of items; Enter chooses the
+  first item shown), `noneItem`, `appearance: 'field'` with `invalid` and `renderSelected` (the trigger of a form
+  field), `getMissingItem` / `missingGroupLabel` (choices no longer offered). `searchDropdownItems` filters items by
+  text, group or section. `Dropdown.triggerProps` (`DropdownTriggerProps`): `id`, `disabled`, `aria-*` of the trigger.
+  `useFieldValidation` and `FieldValidationConstraints` are public: a field built outside the framework takes part in
+  the validation of a `Form`. `Chatbot.modelPicker`: the app's own model picker in the composer, in place of the menu
+  of `models` (the model sent is still `selectedModel`); `formatModelPrice` is public.
+
+### Fixed
+
+- `AsyncDropdown.selectedClassName` applies to the chosen item only (it was applied to every row).
+
 ## [3.29.0] - 2026-12-16
 
 ### Added
