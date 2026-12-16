@@ -13,6 +13,30 @@ function ControlledChatbot(props: Partial<React.ComponentProps<typeof Chatbot>> 
 }
 
 describe('Chatbot', () => {
+    describe('a band at the top (CR-167)', () => {
+        it('is inside the border of the composer, above the textarea, and its buttons work', () => {
+            const leave = vi.fn();
+            renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} header={<><span>Jonny (Orchestrator)</span><button type="button" onClick={leave}>Leave</button></>} />);
+            const band = document.querySelector('[data-chatbot-header]') as HTMLElement;
+            expect(band).not.toBeNull();
+            expect(band.textContent).toContain('Jonny (Orchestrator)');
+            const textarea = screen.getByRole('textbox');
+            // The band comes before the textarea, in the same border.
+            expect(band.compareDocumentPosition(textarea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+            expect(band.closest('.rounded-xl')).toBe(textarea.closest('.rounded-xl'));
+            fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+            expect(leave).toHaveBeenCalledTimes(1);
+        });
+
+        it('takes its classes, and without a header there is no band', () => {
+            const { unmount } = renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} header="Agent" headerClassName="my-band" />);
+            expect(document.querySelector('[data-chatbot-header]')?.className).toBe('my-band');
+            unmount();
+            renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} />);
+            expect(document.querySelector('[data-chatbot-header]')).toBeNull();
+        });
+    });
+
     it('renders with no Form ancestor and lets the user type freely', () => {
         renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} placeholder="Say something…" />);
 

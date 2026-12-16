@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Chatbot } from '@llmnative/react';
+import { ActionButton, Chatbot, Icon } from '@llmnative/react';
 import type { ChatbotSubmitPayload } from '@llmnative/react';
 import PageLayout from '../../showcase/page';
 import Section from '../../docs-kit/page/Section';
@@ -98,6 +98,30 @@ function RunningAndStopDemo() {
     );
 }
 
+function HeaderDemo() {
+    const [value, setValue] = useState('');
+    const [agent, setAgent] = useState(true);
+    const t = useShowcaseChatbotI18n();
+
+    return (
+        <div className="w-full max-w-xl space-y-2">
+            <Chatbot
+                value={value}
+                onChange={setValue}
+                onSubmit={() => setValue('')}
+                header={agent ? (
+                    <>
+                        <Icon name="bot" size={14} className="shrink-0 text-primary" />
+                        <span className="min-w-0 flex-1 truncate font-medium">{t.labels.headerAgent}</span>
+                        <ActionButton icon="x" variant="link" className="p-0" ariaLabel={t.labels.headerLeave} title={t.labels.headerLeave} onClick={() => setAgent(false)} />
+                    </>
+                ) : undefined}
+            />
+            {!agent && <p className="text-xs text-muted-foreground">{t.labels.headerLeft}</p>}
+        </div>
+    );
+}
+
 function DisabledDemo() {
     const [value, setValue] = useState('');
     const t = useShowcaseChatbotI18n();
@@ -130,6 +154,8 @@ export default function ChatbotPage() {
         { name: 'showSettings', type: 'boolean', default: t.propsDocs.items.showSettings.default, description: t.propsDocs.items.showSettings.description },
         { name: 'minHeight', type: 'number', default: t.propsDocs.items.minHeight.default, description: t.propsDocs.items.minHeight.description },
         { name: 'maxHeight', type: 'number', default: t.propsDocs.items.maxHeight.default, description: t.propsDocs.items.maxHeight.description },
+        { name: 'header', type: 'React.ReactNode', description: t.propsDocs.items.header.description },
+        { name: 'headerClassName', type: 'string', description: t.propsDocs.items.headerClassName.description },
     ]), [t]);
 
     return (
@@ -183,6 +209,24 @@ export default function ChatbotPage() {
 
 // With onStop — button stays clickable to interrupt.
 <Chatbot value={value} onChange={setValue} running onStop={handleStop} onSubmit={handleSubmit} />`}
+            />
+
+            <Section
+                title={t.sections.header.title}
+                description={t.sections.header.description}
+                preview={<HeaderDemo />}
+                code={`<Chatbot
+  value={value}
+  onChange={setValue}
+  onSubmit={handleSubmit}
+  header={
+    <>
+      <Icon name="bot" size={14} />
+      <span className="flex-1 truncate font-medium">Jonny (Orchestrator)</span>
+      <ActionButton icon="x" variant="link" ariaLabel="Leave this agent" onClick={leave} />
+    </>
+  }
+/>`}
             />
 
             <Section

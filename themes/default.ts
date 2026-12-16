@@ -519,6 +519,7 @@ export const components: Theme = {
     Prompt: {
         wrapperClassName: '',
         className: '',
+        headerClassName: '',
     },
     Repeat: {
         itemClassName: '',

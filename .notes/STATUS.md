@@ -31,6 +31,7 @@
 
 | CR | State | Evidence |
 |----|-------|----------|
+| CR-167 | Done | `Chatbot.header`: una fascia in testa al compositore, dentro il bordo e sopra la textarea (es. l'agente della chat con la X per uscirne); `headerClassName`, tema `Prompt.headerClassName`. Test: 2 nuovi (1222 verdi). Released in 3.28.0. Issue #148. |
 | CR-165 | Done | `Chatbot.commandsButton`: un pulsante nella barra del compositore apre il menu dei comandi (trigger scritto al cursore, fuoco alla textarea). Test: 2 nuovi (1217 verdi). Released in 3.27.0. Issue #146. |
 | CR-163 | Done | `Tab`: il pannello scorre da solo solo nei layout laterali; negli altri `overflow-x-clip` e lo scorre la pagina, niente seconda barra. Test: 1 nuovo (1215 verdi). Released in 3.26.1. Issue #144. |
 | CR-162 | Done | `SideNav`: icona del pannello (`panel-left-close` aperta, `panel-left-open` ridotta) al posto delle doppie frecce, in testata e nel piede, per tutti i temi e gli scaffolding; alias Phosphor `SidebarSimple` / `Sidebar`. Test: 3 nuovi (1214 verdi). Released in 3.26.0. Issue #143. |
@@ -191,6 +192,7 @@
 
 | CR | Real state | What is missing |
 |----|-----------|-----------------|
+| CR-166 | ⬜ todo | Il CSS del framework (`dist/index.css`) annulla le varianti responsive delle app sullo stesso elemento; Agentico lo aggira con `!important`. Issue #147. |
 | CR-164 | ⬜ todo | `Table` con `onReorder`: riordino da tastiera sulla maniglia (frecce, Home/End), fuoco tenuto, annuncio della posizione, come `SortableList`; anche Grid `reorderable`. Richiesta da `@llmnative/agentico` (Pagine, CR-050). Issue #145. |
 | CR-098 | ⬜ todo | Repeat: docs con nomi completi (raddoppiati da `setParentName`), firma children sbagliata, `layout="vertical"` che non disegna nulla, pulsanti senza nome accessibile. Issue #69. |
 | CR-072 | **Diagnosed — not fixable via config alone** | 890 `tsc --noEmit` errori in `clients/showcase` causati da TypeScript 6.0.3: named exports da `.d.ts` files fuori dallo scope del progetto (`include: ["src"]`) non sono visibili in modalità named import (`import { Icon }`), mentre `import * as` e `typeof import()` funzionano. Tentate: `paths`, `moduleResolution: node10/bundler`, `include` espanso, `.ts` proxy, `.d.ts` proxy, skipLibCheck toggle — stesso risultato. Root cause: regressione TS 6.0.3 nel cross-project type resolution. `npm run build` (Vite/esbuild) è l'unico gate reale e passa. 15 errori prismjs risolti (wildcard declaration in `vite-env.d.ts`). Issue #14 aperta. |

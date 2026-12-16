@@ -24,6 +24,10 @@ export default defineLocaleMessages({
                     title: 'Running / stop',
                     description: 'With running and no onStop, the button shows a disabled spinner (no abort capability). Pass onStop to let the user interrupt an in-flight turn immediately.',
                 },
+                header: {
+                    title: 'Header band',
+                    description: 'header puts a band inside the border of the composer, the whole width, above the attachments and the textarea, with a line under it: e.g. the agent the chat talks to, with a button to leave it (CR-167). headerClassName or the theme (Prompt.headerClassName) restyle it.',
+                },
                 disabledState: {
                     title: 'Disabled',
                     description: 'disabled is entirely the caller\'s call — Chatbot itself never disables Send just because the text is empty (a caller that runs a fixed template against variables, like Prompt, needs Send available even with an empty box).',
@@ -36,6 +40,9 @@ export default defineLocaleMessages({
                 modelGemini: 'Gemini 2.5 Pro',
                 stopHint: 'Click the button while running to interrupt.',
                 disabledHint: 'Send stays disabled until the caller says otherwise.',
+                headerAgent: 'Jonny (Orchestrator)',
+                headerLeave: 'Leave this agent',
+                headerLeft: 'Back to the main chat.',
             },
             propsDocs: {
                 title: 'Props',
@@ -56,6 +63,8 @@ export default defineLocaleMessages({
                     showSettings: { default: 'false', description: 'Shows role/language/voice/style/temperature dropdowns (uncontrolled, reported via onSubmit).' },
                     minHeight: { default: '96', description: 'Textarea minimum height in pixels.' },
                     maxHeight: { default: '220', description: 'Textarea maximum height before internal scroll takes over.' },
+                    header: { description: 'A band at the top of the composer, inside its border, above the attachments and the textarea (CR-167).' },
+                    headerClassName: { description: 'Classes of the header band; default from the theme (Prompt.headerClassName).' },
                 },
             },
         },

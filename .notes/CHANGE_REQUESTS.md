@@ -160,6 +160,51 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-167 — Chatbot: una fascia in testa al prompt
+
+**Stato:** ✅ done (3.28.0)
+**Issue:** [#148](https://github.com/sherpadvisorylab/llmnative-react/issues/148)
+**Priorità:** Media
+**Dipende da:** —
+
+### Motivazione
+
+Richiesta dal consumer `@llmnative/agentico`: sopra il prompt c'è l'agente con cui parla la chat (es. "Jonny" in
+Playbook) con una X per uscirne. Senza un punto dentro il bordo del `Chatbot` è un badge staccato sopra il riquadro;
+si vuole una fascia larga quanto il prompt, dentro il riquadro, sopra la textarea.
+
+### Scope
+
+1. `ChatbotProps.header?: React.ReactNode`: una fascia dentro il bordo, a tutta larghezza, sopra gli allegati e la
+   textarea, con una riga sotto; `headerClassName` e tema `Prompt.headerClassName` per lo stile.
+2. Documentazione (`llms-full.txt`), showcase (sezione "Header band", props), CHANGELOG, test.
+
+### Criteri di accettazione
+
+1. **AC1:** Con `header` la fascia è dentro il bordo del compositore, prima della textarea; i suoi pulsanti funzionano.
+2. **AC2:** `headerClassName` ne sostituisce le classi; senza `header` il prompt è identico a oggi.
+3. **AC3:** Test unitari; tsc, build e vitest puliti.
+
+### Checklist
+
+- [x] `header` e `headerClassName` su `Chatbot`, tema `Prompt.headerClassName` (default, flat, cyber)
+- [x] Test (2 nuovi, 1222 verdi), `llms-full.txt`, showcase, CHANGELOG
+- [x] Rilascio 3.28.0
+
+---
+
+## CR-166 — Il CSS del framework annulla le varianti responsive delle app
+
+**Stato:** ⬜ todo
+**Issue:** [#147](https://github.com/sherpadvisorylab/llmnative-react/issues/147)
+**Priorità:** Media
+
+Le utility di Tailwind in `dist/index.css`, importato dopo Tailwind dell'app, vincono sulle varianti responsive
+dell'app sullo stesso elemento (es. `overflow-auto md:overflow-hidden` nel corpo di una `Modal`). Scope e criteri
+nell'issue.
+
+---
+
 ## CR-165 — Chatbot: pulsante che apre il menu dei comandi
 
 **Stato:** ✅ done (3.27.0)

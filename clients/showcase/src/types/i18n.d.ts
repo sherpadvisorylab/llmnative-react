@@ -1485,6 +1485,7 @@ interface ShowcaseChatbotI18n {
         modelPicker: ShowcasePageSectionCopy;
         runningAndStop: ShowcasePageSectionCopy;
         disabledState: ShowcasePageSectionCopy;
+        header: ShowcasePageSectionCopy;
     };
     labels: {
         placeholder: string;
@@ -1493,6 +1494,9 @@ interface ShowcaseChatbotI18n {
         modelGemini: string;
         stopHint: string;
         disabledHint: string;
+        headerAgent: string;
+        headerLeave: string;
+        headerLeft: string;
     };
     propsDocs: {
         title: string;

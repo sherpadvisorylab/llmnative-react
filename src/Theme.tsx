@@ -438,6 +438,8 @@ export interface ThemeConfig {
     Prompt?: {
         wrapperClassName?: string;
         className?: string;
+        /** CR-167: the band at the top of the `Chatbot` (`header`); empty: the default one. */
+        headerClassName?: string;
     };
     Repeat?: RepeatTheme;
 }

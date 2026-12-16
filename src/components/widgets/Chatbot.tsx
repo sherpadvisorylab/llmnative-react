@@ -142,6 +142,13 @@ export interface ChatbotProps {
     actions?: ChatbotAction[];
     minHeight?: number;
     maxHeight?: number;
+    /**
+     * CR-167: a band at the top of the composer, inside its border, the whole width, above the attachments and the
+     * textarea, with a line under it (e.g. the agent the chat talks to, with a button to leave it).
+     */
+    header?: React.ReactNode;
+    /** CR-167: the classes of the band of `header` (theme `Prompt.headerClassName`). */
+    headerClassName?: string;
     wrapperClassName?: string;
     className?: string;
 }
@@ -152,6 +159,7 @@ const chatbotModelItemFree = 'gap-3 bg-success/10 hover:bg-success/20 focus:bg-s
 const chatbotModelPrice = 'ml-auto shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground';
 const chatbotModelPriceMissing = 'ml-auto shrink-0 whitespace-nowrap text-xs italic text-warning';
 const chatbotModelTrigger = 'h-7 max-w-[140px] rounded-md px-2 text-xs gap-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground truncate';
+const chatbotHeaderClass = 'flex min-w-0 items-center gap-2 border-b border-input bg-muted/40 px-3 py-1.5 text-xs text-foreground';
 const chatbotTextareaClass = 'w-full resize-none border-0 bg-transparent px-4 py-3 text-sm shadow-none outline-none focus-visible:ring-0 placeholder:text-muted-foreground';
 
 function modelShortLabel(modelRef?: string): string | null {
@@ -186,6 +194,8 @@ export function Chatbot({
     actions,
     minHeight = 96,
     maxHeight = 220,
+    header,
+    headerClassName,
     wrapperClassName,
     className,
 }: ChatbotProps) {
@@ -414,6 +424,11 @@ export function Chatbot({
                     </div>
                 )}
                 <div className="overflow-hidden rounded-t-xl">
+                    {header && (
+                        <div className={headerClassName || theme.Prompt.headerClassName || chatbotHeaderClass} data-chatbot-header="">
+                            {header}
+                        </div>
+                    )}
                     {attachedFiles.length > 0 && (
                         <div className="flex gap-2 overflow-x-auto border-b border-input px-3 py-2.5">
                             {attachedFiles.map(({ file, objectUrl }, i) => (

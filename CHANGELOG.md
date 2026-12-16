@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.28.0] - 2026-12-16
+
+### Added
+- CR-167 (#148): `Chatbot.header`: a band at the top of the composer, inside its border, the whole width, above the
+  attachments and the textarea, with a line under it (e.g. the agent the chat talks to, with a button to leave it).
+  `headerClassName` and the theme `Prompt.headerClassName` style it. Without `header` the composer is as before.
+  Requested by `@llmnative/agentico`.
+
 ## [3.27.2] - 2026-12-14
 
 ### Fixed

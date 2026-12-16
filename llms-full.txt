@@ -1681,6 +1681,10 @@ const registry = createAIProviderRegistry(definitions)
 // stesso menu: scrive il trigger al cursore (uno spazio prima se serve) e dà il fuoco alla textarea. Etichetta
 // predefinita `commandsMenu` del dizionario, icona `slash`.
 // <Chatbot commands={…} commandsButton={{ label: 'Sotto agenti', icon: 'bot' }} … />
+// CR-167: `header` mette una fascia in testa al compositore, dentro il bordo, a tutta larghezza, sopra gli allegati e
+// la textarea, con una riga sotto (es. l'agente con cui parla la chat e la X per uscirne). Classi: `headerClassName`,
+// tema `Prompt.headerClassName`.
+// <Chatbot header={<><Icon name="bot" /><span className="flex-1">Jonny (Orchestrator)</span><ActionButton icon="x" … /></>} … />
 ```
 
 ### Identità dei modelli indipendente dal provider (CR-103)
