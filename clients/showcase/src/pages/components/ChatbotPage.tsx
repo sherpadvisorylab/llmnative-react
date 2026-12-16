@@ -122,6 +122,26 @@ function HeaderDemo() {
     );
 }
 
+function GroupedCommandsDemo() {
+    const [value, setValue] = useState('');
+    const [chosen, setChosen] = useState('');
+    const t = useShowcaseChatbotI18n();
+    const choose = (label: string) => () => { setChosen(label); return ''; };
+    const commands = [
+        { name: 'jonny', label: 'Jonny (Orchestrator)', icon: 'undo-2', group: t.labels.commandsBack, handler: choose('Jonny') },
+        { name: 'playbook/software-delivery/anna', label: 'Anna (analyst)', icon: 'bot', group: t.labels.commandsDelivery, handler: choose('Anna') },
+        { name: 'playbook/software-delivery/leo', label: 'Leo (architect)', icon: 'bot', group: t.labels.commandsDelivery, handler: choose('Leo') },
+        { name: 'playbook/software-delivery/fra', label: 'Fra (developer)', icon: 'bot', group: t.labels.commandsDelivery, handler: choose('Fra') },
+    ];
+
+    return (
+        <div className="w-full max-w-xl space-y-2">
+            <Chatbot value={value} onChange={setValue} onSubmit={() => setValue('')} commands={commands} commandsSearchable commandsButton />
+            {chosen && <p className="text-xs text-muted-foreground">{t.labels.commandsChosen.replace('{name}', chosen)}</p>}
+        </div>
+    );
+}
+
 function DisabledDemo() {
     const [value, setValue] = useState('');
     const t = useShowcaseChatbotI18n();
@@ -156,6 +176,7 @@ export default function ChatbotPage() {
         { name: 'maxHeight', type: 'number', default: t.propsDocs.items.maxHeight.default, description: t.propsDocs.items.maxHeight.description },
         { name: 'header', type: 'React.ReactNode', description: t.propsDocs.items.header.description },
         { name: 'headerClassName', type: 'string', description: t.propsDocs.items.headerClassName.description },
+        { name: 'commandsSearchable', type: 'boolean', default: t.propsDocs.items.commandsSearchable.default, description: t.propsDocs.items.commandsSearchable.description },
     ]), [t]);
 
     return (
@@ -226,6 +247,22 @@ export default function ChatbotPage() {
       <ActionButton icon="x" variant="link" ariaLabel="Leave this agent" onClick={leave} />
     </>
   }
+/>`}
+            />
+
+            <Section
+                title={t.sections.groupedCommands.title}
+                description={t.sections.groupedCommands.description}
+                preview={<GroupedCommandsDemo />}
+                code={`<Chatbot
+  value={value}
+  onChange={setValue}
+  onSubmit={handleSubmit}
+  commandsSearchable
+  commands={[
+    { name: 'jonny', label: 'Jonny (Orchestrator)', icon: 'undo-2', group: 'Back to the agent', handler: back },
+    { name: 'playbook/software-delivery/anna', label: 'Anna (analyst)', icon: 'bot', group: 'Software delivery (playbook)', handler: chooseAnna },
+  ]}
 />`}
             />
 

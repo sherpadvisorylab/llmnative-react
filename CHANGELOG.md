@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.29.0] - 2026-12-16
+
+### Added
+- CR-168 (#149): the commands "/" of `Chatbot` (and `Prompt`) by label, group and search.
+  - `EditorCommand.label`: shown in the menu as `/label` in place of the name (also in `RichText` and `CodeEditor`);
+    the filter matches it with the name and the description.
+  - `Chatbot` puts the commands sharing a `group` under one `ContextMenu.Heading`, in the order each group first
+    appears, the ones without a group first.
+  - `ContextMenu.searchable` (until now unused) puts a search row on top of the menu with the text typed after the
+    trigger, the focus staying in the field; while filtering, the headings of groups left empty are hidden.
+    `searchPlaceholder` for its empty text; in `Chatbot` the dictionary key `prompt.commandsSearch`.
+  - `EditorCommand.avatar` (and `ContextMenu.Item avatar`): a picture in place of the icon, e.g. the avatar of an
+    agent as the chat shows it.
+  - `Chatbot.commandsSearchable` forces the search row (by default from 10 commands up, as before).
+  - The menu opens above the line of the trigger when the room under it is short and there is more above (a composer
+    at the bottom of the page), and is never taller than the room it has (`menuPlacement`); it starts under the
+    padding of the field, not over the trigger.
+  Requested by `@llmnative/agentico`.
+
 ## [3.28.0] - 2026-12-16
 
 ### Added

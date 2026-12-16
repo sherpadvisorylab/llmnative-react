@@ -160,6 +160,47 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-168 — Chatbot: comandi "/" con etichetta, gruppi e ricerca
+
+**Stato:** ✅ done (3.29.0)
+**Issue:** [#149](https://github.com/sherpadvisorylab/llmnative-react/issues/149)
+**Priorità:** Media
+**Dipende da:** —
+
+### Motivazione
+
+Richiesta dal consumer `@llmnative/agentico`: il menu "/" della chat elenca gli agenti col nome tecnico
+(`/playbook/software-delivery/anna_analyst`). Si vuole come la scelta del modello: una ricerca in alto, un'intestazione
+per gruppo ("Software delivery (playbook)") e sotto `/Anna (analyst)`. `Chatbot` mostrava sempre `/name`, scartava il
+`group` dei comandi e `ContextMenu.searchable` non faceva nulla.
+
+### Scope
+
+1. `EditorCommand.label?`: mostrato come `/label` (Chatbot, Prompt, RichText, CodeEditor); il filtro lo cerca.
+   `EditorCommand.avatar?` (e `ContextMenu.Item avatar`): un'immagine al posto dell'icona (l'avatar dell'agente).
+2. `Chatbot`: un `ContextMenu.Heading` per gruppo, nell'ordine di comparsa; i comandi senza gruppo in testa.
+3. `ContextMenu.searchable`: riga di ricerca in cima col testo digitato dopo il trigger (fuoco nel campo),
+   `searchPlaceholder`; filtrando, le intestazioni senza voci spariscono.
+4. `Chatbot.commandsSearchable?`: forza la ricerca (di serie da 10 comandi); dizionario `prompt.commandsSearch` (6 lingue).
+   Il menu si apre sopra la riga del trigger quando sotto non c'è spazio (compositore in fondo alla pagina) e non è
+   mai più alto dello spazio che ha (`menuPlacement`).
+5. `llms-full.txt`, showcase (sezione "Grouped commands", prop), CHANGELOG, test.
+
+### Criteri di accettazione
+
+1. **AC1:** Un comando con `label` compare come `/label` e la scelta esegue il suo `handler`.
+2. **AC2:** I gruppi hanno le loro intestazioni; filtrando, un'intestazione senza voci sparisce.
+3. **AC3:** Con `commandsSearchable` (o da 10 comandi) la riga di ricerca mostra il testo digitato dopo "/".
+4. **AC4:** Senza `label`, `group` e `commandsSearchable` il menu del `Chatbot` sotto i 10 comandi è identico a oggi.
+
+### Checklist
+
+- [x] `EditorCommand.label`, gruppi in `Chatbot`, riga di ricerca in `ContextMenu`, `commandsSearchable`
+- [x] Test (5 nuovi), `llms-full.txt`, showcase, CHANGELOG
+- [x] Rilascio 3.29.0
+
+---
+
 ## CR-167 — Chatbot: una fascia in testa al prompt
 
 **Stato:** ✅ done (3.28.0)

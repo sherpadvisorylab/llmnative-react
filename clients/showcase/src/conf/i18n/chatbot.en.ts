@@ -28,6 +28,10 @@ export default defineLocaleMessages({
                     title: 'Header band',
                     description: 'header puts a band inside the border of the composer, the whole width, above the attachments and the textarea, with a line under it: e.g. the agent the chat talks to, with a button to leave it (CR-167). headerClassName or the theme (Prompt.headerClassName) restyle it.',
                 },
+                groupedCommands: {
+                    title: 'Grouped commands',
+                    description: 'A command with label shows as "/label" in place of its name; commands sharing a group sit under one heading, in the order each group first appears. commandsSearchable puts a search row on top of the menu with the text typed after "/" (by default from 10 commands up), and the headings of the groups left empty disappear (CR-168). Type "/" to try it.',
+                },
                 disabledState: {
                     title: 'Disabled',
                     description: 'disabled is entirely the caller\'s call — Chatbot itself never disables Send just because the text is empty (a caller that runs a fixed template against variables, like Prompt, needs Send available even with an empty box).',
@@ -43,6 +47,9 @@ export default defineLocaleMessages({
                 headerAgent: 'Jonny (Orchestrator)',
                 headerLeave: 'Leave this agent',
                 headerLeft: 'Back to the main chat.',
+                commandsBack: 'Back to the agent',
+                commandsDelivery: 'Software delivery (playbook)',
+                commandsChosen: 'Chosen: {name}',
             },
             propsDocs: {
                 title: 'Props',
@@ -65,6 +72,7 @@ export default defineLocaleMessages({
                     maxHeight: { default: '220', description: 'Textarea maximum height before internal scroll takes over.' },
                     header: { description: 'A band at the top of the composer, inside its border, above the attachments and the textarea (CR-167).' },
                     headerClassName: { description: 'Classes of the header band; default from the theme (Prompt.headerClassName).' },
+                    commandsSearchable: { default: 'from 10 commands', description: 'A search row on top of the menu of the commands, with the text typed after the trigger (CR-168).' },
                 },
             },
         },

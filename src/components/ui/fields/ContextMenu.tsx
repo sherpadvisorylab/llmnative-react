@@ -44,6 +44,11 @@ export interface EditorCommand {
     name: string;
     description?: string;
     icon?: string;
+    /** CR-168: the text shown in the menu in place of `name` (the menus of the editors put the trigger before it);
+     * the search matches it as well as the name and the description. */
+    label?: string;
+    /** CR-168: a picture in place of the `icon` (e.g. the avatar of an agent, as the chat shows it). */
+    avatar?: React.ReactNode;
     /** Groups commands under a `ContextMenu.Heading` in menu order — commands sharing the
      * same `group` string render contiguously under one heading (see CodeEditor.tsx's
      * `commandMenuItems`/render logic, which does the grouping/heading-insertion). Commands
@@ -57,7 +62,8 @@ export interface EditorCommand {
 
 export interface ContextMenuControlledState {
     open: boolean;
-    anchorPosition: { top: number; left: number } | null;
+    /** `top`: under the line of the trigger; `lineHeight`: of that line, to open above it when there is no room under. */
+    anchorPosition: { top: number; left: number; lineHeight?: number } | null;
     query: string;
     editorContext: EditorContext;
     onClose: () => void;
@@ -74,7 +80,11 @@ export const CONTEXT_MENU_SEARCH_THRESHOLD = 10;
 
 interface ContextMenuProps extends UIProps {
     trigger: string;
+    /** CR-168: a search row on top of the menu with the text typed after the trigger (the focus stays in the field);
+     * the headings of groups left without visible items are hidden. */
     searchable?: boolean;
+    /** The text of the search row while nothing is typed after the trigger. */
+    searchPlaceholder?: string;
     controlled?: ContextMenuControlledState;
     onSelect?: (item: ContextMenuItem, context: EditorContext) => void;
     children: React.ReactNode;
@@ -84,6 +94,8 @@ interface ContextMenuItemProps extends UIProps {
     label: string;
     value: string;
     icon?: string;
+    /** CR-168: a picture in place of the `icon`, in a 16px box. */
+    avatar?: React.ReactNode;
     /** Secondary muted text under the label — e.g. a variable's description/type. */
     description?: string;
 }
@@ -118,7 +130,7 @@ type CommandTriggerMatchOptions = {
 
 type ContextMenuRuntimeState = {
     open: boolean;
-    anchorPosition: { top: number; left: number } | null;
+    anchorPosition: { top: number; left: number; lineHeight?: number } | null;
     query: string;
     editorContext: EditorContext | null;
 };
@@ -160,6 +172,7 @@ const MenuItem: React.FC<ContextMenuItemProps & { onSelect?: (item: ContextMenuI
     label,
     value,
     icon,
+    avatar,
     description,
     className,
     onSelect,
@@ -183,7 +196,9 @@ const MenuItem: React.FC<ContextMenuItemProps & { onSelect?: (item: ContextMenuI
             title={description ? `${label} — ${description}` : undefined}
             onMouseDown={handleMouseDown}
         >
-            {icon && <Icon name={icon} size={16} className="mt-0.5 shrink-0 text-muted-foreground" />}
+            {avatar
+                ? <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center overflow-hidden rounded-sm" aria-hidden>{avatar}</span>
+                : icon && <Icon name={icon} size={16} className="mt-0.5 shrink-0 text-muted-foreground" />}
             <span className="min-w-0 flex-1 text-left">
                 <span className="block truncate">{label}</span>
                 {description && <span className="block truncate text-xs text-muted-foreground">{description}</span>}
@@ -272,12 +287,14 @@ export const buildTextCommandContext = (context: EditorContext): TextCommandCont
 const getNativeCaretCoordinates = (
     el: HTMLTextAreaElement | HTMLInputElement,
     match: QueryMatch,
-): { top: number; left: number } | null => {
+): { top: number; left: number; lineHeight: number } | null => {
     const style = window.getComputedStyle(el);
     const rect = el.getBoundingClientRect();
     const lineHeight = parseFloat(style.lineHeight) || 20;
     const borderLeft = parseFloat(style.borderLeftWidth) || 0;
     const paddingLeft = parseFloat(style.paddingLeft) || 0;
+    const borderTop = parseFloat(style.borderTopWidth) || 0;
+    const paddingTop = parseFloat(style.paddingTop) || 0;
 
     const textBeforeTrigger = el.value.slice(0, match.start);
     const lineStartIdx = textBeforeTrigger.lastIndexOf('\n') + 1;
@@ -309,7 +326,8 @@ const getNativeCaretCoordinates = (
 
     return {
         left: rect.left + borderLeft + paddingLeft + textWidth - el.scrollLeft,
-        top: rect.top + ((lineNumber + 1) * lineHeight) - el.scrollTop,
+        top: rect.top + borderTop + paddingTop + ((lineNumber + 1) * lineHeight) - el.scrollTop,
+        lineHeight,
     };
 };
 
@@ -369,9 +387,30 @@ const buildNativeEditorContext = (
     return buildContext(value, selectionStart, selectionEnd);
 };
 
+/**
+ * Where the menu goes: under the line of the trigger, as high as it may be; when the room under is short and there is
+ * more above (a composer at the bottom of the page), above the line, its bottom on it. Its height never goes past the
+ * window.
+ */
+export const menuPlacement = (
+    anchor: { top: number; left: number; lineHeight?: number },
+    maxHeight: number,
+    viewportHeight = typeof window === 'undefined' ? Infinity : window.innerHeight,
+): React.CSSProperties => {
+    const margin = 8;
+    const lineTop = anchor.top - (anchor.lineHeight ?? 20);
+    const below = viewportHeight - anchor.top - margin;
+    const above = lineTop - margin;
+    if (below >= Math.min(maxHeight, 160) || below >= above) {
+        return { top: anchor.top, left: anchor.left, maxHeight: Math.max(0, Math.min(maxHeight, below)) };
+    }
+    return { bottom: viewportHeight - lineTop, left: anchor.left, maxHeight: Math.min(maxHeight, above) };
+};
+
 const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(({
     trigger,
     searchable = false,
+    searchPlaceholder = 'Search…',
     controlled,
     onSelect,
     children,
@@ -619,6 +658,9 @@ const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(({
         const dom: React.ReactNode[] = [];
         const menu: React.ReactNode[] = [];
         let selectableIndex = -1;
+        // CR-168: while searching, a heading waits for a visible item of its group before it is shown.
+        let pendingHeading: React.ReactNode = null;
+        const filtering = searchable && Boolean(runtimeState.query);
 
         React.Children.forEach(children, (child) => {
             if (!React.isValidElement(child)) {
@@ -634,6 +676,7 @@ const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(({
 
                 if (visibleIndex === -1) return;
                 selectableIndex += 1;
+                if (pendingHeading) { menu.push(pendingHeading); pendingHeading = null; }
 
                 menu.push(React.cloneElement(
                     child as React.ReactElement<ContextMenuItemProps & { onSelect?: (item: ContextMenuItem) => void; active?: boolean }>,
@@ -645,7 +688,13 @@ const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(({
                 return;
             }
 
+            if (filtering && child.type === ContextMenuHeading) {
+                pendingHeading = child;
+                return;
+            }
+
             if (COMPOUND_TYPES.has(child.type as React.FC)) {
+                pendingHeading = null;
                 menu.push(child);
                 return;
             }
@@ -654,7 +703,7 @@ const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(({
         });
 
         return { domChildren: dom, renderedItems: menu };
-    }, [activeIndex, children, filteredItems, selectItem]);
+    }, [activeIndex, children, filteredItems, runtimeState.query, searchable, selectItem]);
 
     return (
         <>
@@ -679,16 +728,39 @@ const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(({
                     // still scroll up through, in front of/above the "stuck" heading, before
                     // being clipped. The padding moves to the inner wrapper below instead, which
                     // isn't the scrolling ancestor, so it plays no part in that calculation.
-                    className="fixed z-[200] min-w-44 max-w-[min(28rem,calc(100vw-1rem))] overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md outline-none"
-                    style={{
-                        top: runtimeState.anchorPosition.top,
-                        left: runtimeState.anchorPosition.left,
-                        maxHeight: 240,
-                    }}
+                    // CR-168: with the search row the menu is a column and only the list under the row scrolls,
+                    // so the sticky headings stop under the row, not behind it.
+                    className={cn(
+                        'fixed z-[200] min-w-44 max-w-[min(28rem,calc(100vw-1rem))] rounded-md border bg-popover text-popover-foreground shadow-md outline-none',
+                        searchable ? 'flex flex-col overflow-hidden' : 'overflow-y-auto',
+                    )}
+                    style={menuPlacement(runtimeState.anchorPosition, searchable ? 280 : 240)}
                 >
-                    <div className="p-1">
-                        {renderedItems}
-                    </div>
+                    {searchable ? (
+                        <>
+                            {/* What is typed after the trigger, mirrored: not a field of its own, so a press on it
+                                keeps the focus and the caret where the user is typing. */}
+                            <div
+                                data-context-menu-search=""
+                                className="flex shrink-0 items-center gap-2 border-b px-3 py-2 text-sm"
+                                onMouseDown={(event) => event.preventDefault()}
+                            >
+                                <Icon name="search" size={14} className="shrink-0 text-muted-foreground" />
+                                <span className={cn('min-w-0 flex-1 truncate', !runtimeState.query && 'text-muted-foreground')}>
+                                    {runtimeState.query || searchPlaceholder}
+                                </span>
+                            </div>
+                            <div className="min-h-0 flex-1 overflow-y-auto">
+                                <div className="p-1">
+                                    {renderedItems}
+                                </div>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="p-1">
+                            {renderedItems}
+                        </div>
+                    )}
                 </div>,
                 document.body,
             )}

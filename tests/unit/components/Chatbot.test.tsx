@@ -359,6 +359,51 @@ describe('Chatbot', () => {
             expect(bare).not.toHaveAttribute('title');
         });
 
+        it('shows a command by its label, under the heading of its group, and runs it by its name (CR-168)', async () => {
+            const handler = vi.fn(() => '');
+            const grouped = [
+                { name: 'back', label: 'Jonny (Orchestrator)', icon: 'undo-2', group: 'Back to the agent', handler },
+                { name: 'shop/delivery/anna', label: 'Anna (analyst)', group: 'Delivery (shop)', handler },
+                { name: 'shop/delivery/leo', label: 'Leo (architect)', avatar: <span data-testid="leo" />, group: 'Delivery (shop)', handler },
+                { name: 'help' },
+            ];
+            renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} commands={grouped} />);
+            const textarea = screen.getByRole('textbox');
+            openMenu(textarea);
+
+            const menu = await screen.findByRole('menu');
+            // No search row under the threshold, unless asked for.
+            expect(menu.querySelector('[data-context-menu-search]')).toBeNull();
+            // Commands without a group first, then one heading per group in order of appearance.
+            const texts = Array.from(menu.querySelectorAll('[role="menuitem"], .sticky')).map((node) => node.textContent);
+            expect(texts).toEqual(['/help', 'Back to the agent', '/Jonny (Orchestrator)', 'Delivery (shop)', '/Anna (analyst)', '/Leo (architect)']);
+
+            // A picture in place of the icon.
+            expect(screen.getByRole('menuitem', { name: '/Leo (architect)' }).querySelector('[data-testid="leo"]')).not.toBeNull();
+            fireEvent.mouseDown(screen.getByRole('menuitem', { name: '/Anna (analyst)' }));
+            await waitFor(() => expect(handler).toHaveBeenCalledTimes(1));
+        });
+
+        it('with commandsSearchable, a search row on top mirrors the text typed and the empty groups lose their heading (CR-168)', async () => {
+            const grouped = [
+                { name: 'back', label: 'Jonny (Orchestrator)', group: 'Back to the agent' },
+                { name: 'shop/delivery/anna', label: 'Anna (analyst)', group: 'Delivery (shop)' },
+            ];
+            renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} commands={grouped} commandsSearchable />);
+            const textarea = screen.getByRole('textbox');
+
+            openMenu(textarea);
+            const menu = await screen.findByRole('menu');
+            const search = menu.querySelector('[data-context-menu-search]') as HTMLElement;
+            expect(search).toHaveTextContent('Search…');
+
+            openMenu(textarea, '/analy');
+            await waitFor(() => expect(screen.getAllByRole('menuitem')).toHaveLength(1));
+            expect(screen.getByRole('menu').querySelector('[data-context-menu-search]')).toHaveTextContent('analy');
+            expect(screen.queryByText('Back to the agent')).not.toBeInTheDocument();
+            expect(screen.getByText('Delivery (shop)')).toBeInTheDocument();
+        });
+
         it('filters the commands by their description as well as their name', async () => {
             renderWithProviders(<ControlledChatbot onSubmit={vi.fn()} commands={commands} />);
             const textarea = screen.getByRole('textbox');

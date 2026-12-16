@@ -1486,6 +1486,7 @@ interface ShowcaseChatbotI18n {
         runningAndStop: ShowcasePageSectionCopy;
         disabledState: ShowcasePageSectionCopy;
         header: ShowcasePageSectionCopy;
+        groupedCommands: ShowcasePageSectionCopy;
     };
     labels: {
         placeholder: string;
@@ -1497,6 +1498,9 @@ interface ShowcaseChatbotI18n {
         headerAgent: string;
         headerLeave: string;
         headerLeft: string;
+        commandsBack: string;
+        commandsDelivery: string;
+        commandsChosen: string;
     };
     propsDocs: {
         title: string;

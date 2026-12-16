@@ -31,6 +31,7 @@
 
 | CR | State | Evidence |
 |----|-------|----------|
+| CR-168 | Done | Comandi "/" del `Chatbot`: `EditorCommand.label` (`/label`) e `avatar`, un'intestazione per `group`, riga di ricerca di `ContextMenu.searchable` (`commandsSearchable`, `searchPlaceholder`, dizionario `prompt.commandsSearch`); il menu si apre sopra la riga quando sotto non c'è spazio (`menuPlacement`). Test: 5 nuovi (1227 verdi). Released in 3.29.0. Issue #149. |
 | CR-167 | Done | `Chatbot.header`: una fascia in testa al compositore, dentro il bordo e sopra la textarea (es. l'agente della chat con la X per uscirne); `headerClassName`, tema `Prompt.headerClassName`. Test: 2 nuovi (1222 verdi). Released in 3.28.0. Issue #148. |
 | CR-165 | Done | `Chatbot.commandsButton`: un pulsante nella barra del compositore apre il menu dei comandi (trigger scritto al cursore, fuoco alla textarea). Test: 2 nuovi (1217 verdi). Released in 3.27.0. Issue #146. |
 | CR-163 | Done | `Tab`: il pannello scorre da solo solo nei layout laterali; negli altri `overflow-x-clip` e lo scorre la pagina, niente seconda barra. Test: 1 nuovo (1215 verdi). Released in 3.26.1. Issue #144. |

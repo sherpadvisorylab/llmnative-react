@@ -256,6 +256,7 @@ export const en: I18nDict = {
         closeEditor: 'Close prompt editor',
         editSettings: 'Edit prompt settings',
         commandsMenu: 'Commands',
+        commandsSearch: 'Search…',
         attachFiles: 'Attach files',
         dropFilesHere: 'Drop files to attach',
         modelPricing: 'Input / output, USD per 1M tokens',

@@ -120,6 +120,8 @@ export interface ChatbotProps {
      * the menu opens, as when the trigger is typed. `true` = the label of the dictionary (`commandsMenu`), icon `slash`.
      */
     commandsButton?: boolean | { label?: string; icon?: string };
+    /** CR-168: the search row on top of the menu of the `commands`; by default from 10 commands up. */
+    commandsSearchable?: boolean;
     models?: ChatbotModelOption[];
     selectedModel?: string;
     onModelChange?: (id: string) => void;
@@ -181,6 +183,7 @@ export function Chatbot({
     commands,
     commandsTrigger,
     commandsButton,
+    commandsSearchable: commandsSearchableProp,
     models = [],
     selectedModel,
     onModelChange,
@@ -311,7 +314,7 @@ export function Chatbot({
     }, [value, height.resolvedMinHeight, height.resolvedMaxHeight]);
 
     const resolvedCommandsTrigger = commands?.length ? (commandsTrigger ?? '/') : undefined;
-    const commandsSearchable = (commands?.length ?? 0) >= CONTEXT_MENU_SEARCH_THRESHOLD;
+    const commandsSearchable = commandsSearchableProp ?? (commands?.length ?? 0) >= CONTEXT_MENU_SEARCH_THRESHOLD;
     const commandLookup = React.useMemo(
         () => new Map((commands ?? []).map((cmd) => [cmd.name, cmd])),
         [commands],
@@ -319,13 +322,30 @@ export function Chatbot({
     const commandMenuItems = React.useMemo(
         () => (commands ?? []).map((cmd) => ({
             key: cmd.name,
-            label: `${resolvedCommandsTrigger ?? '/'}${cmd.name}`,
+            label: `${resolvedCommandsTrigger ?? '/'}${cmd.label ?? cmd.name}`,
             value: cmd.name,
             icon: cmd.icon,
+            avatar: cmd.avatar,
             description: cmd.description,
+            group: cmd.group,
         })),
         [commands, resolvedCommandsTrigger],
     );
+    // CR-168: one heading per group, in the order in which each group first appears; commands without a group first.
+    const commandMenuNodes = React.useMemo(() => {
+        const sections = new Map<string | undefined, typeof commandMenuItems>([[undefined, []]]);
+        commandMenuItems.forEach((item) => {
+            const section = sections.get(item.group);
+            if (section) section.push(item);
+            else sections.set(item.group, [item]);
+        });
+        return [...sections].flatMap(([group, items]) => [
+            ...(group && items.length ? [<ContextMenu.Heading key={`group:${group}`}>{group}</ContextMenu.Heading>] : []),
+            ...items.map((item) => (
+                <ContextMenu.Item key={item.key} label={item.label} value={item.value} icon={item.icon} avatar={item.avatar} description={item.description} />
+            )),
+        ]);
+    }, [commandMenuItems]);
     const applyCommandSelection = useCallback(async (item: ContextMenuItem, context: ContextMenuEditorContext) => {
         const cmd = commandLookup.get(item.value);
         if (!cmd) return;
@@ -461,11 +481,10 @@ export function Chatbot({
                         <ContextMenu
                             trigger={resolvedCommandsTrigger}
                             searchable={commandsSearchable}
+                            searchPlaceholder={dict.commandsSearch}
                             onSelect={(item, context) => { void applyCommandSelection(item, context); }}
                         >
-                            {commandMenuItems.map((item) => (
-                                <ContextMenu.Item key={item.key} label={item.label} value={item.value} icon={item.icon} description={item.description} />
-                            ))}
+                            {commandMenuNodes}
                             {textarea}
                         </ContextMenu>
                     ) : textarea}

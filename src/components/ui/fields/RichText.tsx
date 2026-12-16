@@ -980,7 +980,7 @@ const RichTextInner = ({
     const commandMenuItems = React.useMemo(
         () => (commands ?? []).map((command) => ({
             key: command.name,
-            label: `${resolvedCommandsTrigger ?? '/'}${command.name}`,
+            label: `${resolvedCommandsTrigger ?? '/'}${command.label ?? command.name}`,
             value: command.name,
             icon: command.icon,
             description: command.description,

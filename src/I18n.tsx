@@ -265,6 +265,7 @@ export interface I18nDict {
         editSettings:           string;
         /** CR-165: the button of the composer that opens the menu of the commands. */
         commandsMenu:           string;
+        commandsSearch:         string;
         attachFiles:            string;
         dropFilesHere:          string;
         modelPricing:           string;

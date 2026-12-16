@@ -1161,7 +1161,8 @@ della voce. Il filtro cerca nel testo digitato dopo il trigger su label, value e
 | Prop | Tipo | Note |
 |---|---|---|
 | `trigger` | `string` (required) | Es. `"/"`, `"@"`, `"{"` |
-| `searchable` | `boolean` | Filtro testuale |
+| `searchable` | `boolean` | Riga di ricerca in cima al menu col testo digitato dopo il trigger (il fuoco resta nel campo); filtrando, le `Heading` senza voci visibili spariscono (CR-168) |
+| `searchPlaceholder` | `string` | Testo della riga di ricerca vuota (default `"Search…"`) |
 | `controlled` | `ContextMenuControlledState` | Stato controllato esterno |
 | `onSelect` | `(item, context) => void` | |
 
@@ -1169,9 +1170,11 @@ della voce. Il filtro cerca nel testo digitato dopo il trigger su label, value e
 ```ts
 {
   name: string;
+  label?: string;        // CR-168: mostrato nel menu al posto di `name` (`/label`); il filtro lo cerca
+  avatar?: ReactNode;    // CR-168: un'immagine al posto di `icon` (es. l'avatar dell'agente, come in chat)
   description?: string;
   icon?: string;
-  group?: string;
+  group?: string;        // un'intestazione per gruppo (Chatbot/Prompt dal CR-168, CodeEditor)
   consumeSuffix?: string;
   handler?: (context: TextCommandContext) => string | Promise<string>;
 }
@@ -1685,6 +1688,11 @@ const registry = createAIProviderRegistry(definitions)
 // la textarea, con una riga sotto (es. l'agente con cui parla la chat e la X per uscirne). Classi: `headerClassName`,
 // tema `Prompt.headerClassName`.
 // <Chatbot header={<><Icon name="bot" /><span className="flex-1">Jonny (Orchestrator)</span><ActionButton icon="x" … /></>} … />
+// CR-168: un comando con `label` compare come "/label" (la scelta lo esegue per `name`); i comandi con lo stesso
+// `group` stanno sotto un'intestazione, nell'ordine in cui compare ogni gruppo, quelli senza gruppo in testa.
+// `commandsSearchable` mette in cima al menu la riga di ricerca col testo digitato dopo "/" (di serie da 10 comandi;
+// segnaposto `commandsSearch` del dizionario).
+// <Chatbot commandsSearchable commands={[{ name: 'playbook/delivery/anna', label: 'Anna (analyst)', group: 'Delivery (playbook)', handler }]} … />
 ```
 
 ### Identità dei modelli indipendente dal provider (CR-103)
