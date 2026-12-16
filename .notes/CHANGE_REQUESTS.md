@@ -285,13 +285,38 @@ si vuole una fascia larga quanto il prompt, dentro il riquadro, sopra la textare
 
 ## CR-166 — Il CSS del framework annulla le varianti responsive delle app
 
-**Stato:** ⬜ todo
+**Stato:** ✅ done (3.31.0)
 **Issue:** [#147](https://github.com/sherpadvisorylab/llmnative-react/issues/147)
 **Priorità:** Media
 
-Le utility di Tailwind in `dist/index.css`, importato dopo Tailwind dell'app, vincono sulle varianti responsive
-dell'app sullo stesso elemento (es. `overflow-auto md:overflow-hidden` nel corpo di una `Modal`). Scope e criteri
-nell'issue.
+Le utility di Tailwind in `dist/index.css`, importato dopo Tailwind dell'app, vincevano sulle varianti responsive
+dell'app sullo stesso elemento (es. `overflow-auto md:overflow-hidden` nel corpo di una `Modal`): stesso layer
+`utilities`, stessa specificità, viene dopo.
+
+### Soluzione
+
+- La build mette le utility del framework nel sotto-layer `utilities.llmnative` (`scripts/css/nestUtilitiesLayer.mjs`,
+  plugin di Vite): le regole scritte direttamente in un layer vincono su quelle dei suoi sotto-layer, qualunque sia
+  l'ordine. Le utility dell'app vincono sempre; quelle del framework vincono ancora su base e componenti.
+- La guida chiede `@source` del `dist` del framework: l'app genera anche le classi del framework, tutte nell'ordine di
+  Tailwind. Senza, un componente con abbreviazione e forma estesa (`p-4 px-2`) può perdere la forma estesa contro la
+  copia dell'abbreviazione generata dall'app (misurato).
+- Scartate: togliere le utility da `dist/index.css` (le app senza Tailwind resterebbero senza stili); solo cambiare
+  l'ordine degli import (lo stesso problema di `p-4 px-2`, e dipende da come ogni app importa).
+
+### Verifica
+
+`npm run test:css-layers` (`scripts/css/check-layers.mjs`): compila con Tailwind il CSS di un'app che segue la guida,
+lo apre in Chromium a 1400 px e legge lo stile calcolato. Con 3.30.0: 3 casi su 4 sbagliati; con 3.31.0 e `@source`:
+4 su 4; con 3.31.0 senza `@source`: sbagliato solo `p-4 px-2`.
+
+### Checklist
+
+- [x] Utility del framework in `utilities.llmnative` (build) e test del trasformatore
+- [x] Verifica in Chromium (`test:css-layers`)
+- [x] Guida (`manual-setup.md`, `docs/architecture/index.md`, `llms-full.txt`) e scaffold con `@source`
+- [x] CHANGELOG con la nota per i consumer
+- [x] Rilascio 3.31.0
 
 ---
 

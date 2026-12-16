@@ -2,6 +2,7 @@ import { builtinModules } from 'node:module';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import pkg from './package.json';
+import { nestUtilitiesLayerPlugin } from './scripts/css/nestUtilitiesLayer.mjs';
 
 const externalPackages = new Set([
     ...Object.keys(pkg.dependencies ?? {}),
@@ -20,6 +21,8 @@ const external = (id: string) => {
 };
 
 export default defineConfig({
+    // CR-166: the utilities of the framework in `utilities.llmnative`, so the app's always win over them.
+    plugins: [nestUtilitiesLayerPlugin()],
     build: {
         target: 'baseline-widely-available',
         lib: {

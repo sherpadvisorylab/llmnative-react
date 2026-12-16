@@ -167,6 +167,7 @@ All app-level configuration lives here. Application pages and components never i
 ```css
 @import "tailwindcss";
 @import "@llmnative/react/dist/index.css";
+@source "../../node_modules/@llmnative/react/dist";   /* CR-166: the framework's classes in your Tailwind too */
 
 @theme inline {
   --color-primary:     hsl(var(--rf-primary));
@@ -183,6 +184,11 @@ body {
 ```
 
 Without this file, `bg-primary` compiles to a static value and ignores theme changes at runtime.
+
+The utilities in `dist/index.css` are in the sublayer `utilities.llmnative` (CR-166): the app's utilities always win
+over them, responsive variants included, whatever the order of the imports. `@source` makes the app's Tailwind
+generate the framework's classes too, so a component combining a shorthand and a longhand (`p-4 px-2`) keeps the
+order of Tailwind even when the app uses the shorthand.
 
 ---
 

@@ -424,6 +424,8 @@ function createSourceFiles(params) {
     ensureFile(path.join(root, 'src/styles/globals.css'), `
 @import "tailwindcss";
 @import "@llmnative/react/dist/index.css";
+/* CR-166: the classes of the framework generated here too, in the order of Tailwind: the app's always win. */
+@source "../../node_modules/@llmnative/react/dist";
 
 @theme inline {
     --color-background:             hsl(var(--rf-background));

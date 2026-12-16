@@ -1,6 +1,6 @@
 {
   "name": "@llmnative/react",
-  "version": "3.30.0",
+  "version": "3.31.0",
   "description": "LLM-native React framework for deterministic UI generation. Data-driven by default, schema-driven optional. Ultra-low token consumption — built for AI agents, not just humans.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -37,7 +37,8 @@
     "test:integration": "npx firebase emulators:exec --only auth,database,firestore,storage --project demo-test \"npx vitest run --config vitest.integration.config.mts\"",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "release:check": "node scripts/release/check-release.mjs"
+    "release:check": "node scripts/release/check-release.mjs",
+    "test:css-layers": "node scripts/css/check-layers.mjs"
   },
   "bin": {
     "llmnative": "bin/cli.js"

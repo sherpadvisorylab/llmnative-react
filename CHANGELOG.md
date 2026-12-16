@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.31.0] - 2026-12-16
+
+### Fixed
+
+- CR-166 (#147): the CSS of the framework no longer wins over the utilities of the app. The Tailwind utilities in
+  `dist/index.css` are in the sublayer `utilities.llmnative`: the app's always win over them, responsive variants
+  included (`bodyClassName="md:overflow-hidden"` on the `overflow-auto` body of a `Modal`, `menuClassName` on the menu
+  of a `Tab`), without `!important` and whatever the order of the imports. `npm run test:css-layers` checks it in
+  Chromium.
+
+### For consumers
+
+- Add `@source` of the framework's `dist` to the CSS that imports Tailwind (path from that file to `node_modules`):
+  ```css
+  @import "tailwindcss";
+  @import "@llmnative/react/dist/index.css";
+  @source "../../node_modules/@llmnative/react/dist";
+  ```
+  Without it, a component that combines a shorthand and a longhand (`p-4 px-2`) may lose the longhand to the copy of
+  the shorthand your app generates. The `!important` an app added to beat the framework can go.
+
 ## [3.30.0] - 2026-12-16
 
 ### Added

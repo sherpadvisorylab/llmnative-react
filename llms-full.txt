@@ -8,6 +8,12 @@ npm install @llmnative/react
 import '@llmnative/react/dist/index.css'
 ```
 
+Con Tailwind nell'app (`globals.css`): `@import "tailwindcss";`, poi `@import "@llmnative/react/dist/index.css";`, poi
+`@source "../../node_modules/@llmnative/react/dist";` (CR-166). Le utility di `dist/index.css` stanno nel sotto-layer
+`utilities.llmnative`: quelle dell'app vincono sempre, varianti responsive comprese (`bodyClassName="md:overflow-hidden"`
+su un corpo `overflow-auto`), senza `!important` e qualunque sia l'ordine degli import. `@source` fa generare all'app
+anche le classi del framework, nell'ordine di Tailwind: un componente con `p-4 px-2` resta giusto anche se l'app usa `p-4`.
+
 ---
 
 ## Regole fondamentali
@@ -2046,7 +2052,7 @@ src/
     access/          ← SignInPage (il fallback del gate), SignUp, ForgotPassword, ResetPassword, VerifyEmail
     [altre pagine dal template scelto]
   styles/
-    globals.css      ← @import '@llmnative/react/dist/index.css' + Tailwind override
+    globals.css      ← @import "tailwindcss" + @import '@llmnative/react/dist/index.css' + @source del dist del framework (CR-166) + @theme inline
 .env                 ← VITE_PROVIDER, VITE_THEME, chiavi API (non committare)
 .env.example         ← stessa struttura, valori vuoti (committare)
 vite.config.ts / tsconfig.json / postcss.config.js / index.html
