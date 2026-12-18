@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- CR-170 (#151): `DropdownSelect` opens its menu above when it does not fit below and there is more room above (a
+  field at the bottom of a modal showed one option). New prop `placement` (`'auto' | 'top' | 'bottom'`, default
+  `'auto'`), passed to the menu; `placement="bottom"` keeps the old behaviour.
+
 ## [3.31.0] - 2026-12-16
 
 ### Fixed

@@ -160,6 +160,39 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-170 — DropdownSelect: il menu si apre verso l'alto quando sotto non c'è spazio
+
+**Stato:** 🔄 in progress
+**Issue:** [#151](https://github.com/sherpadvisorylab/llmnative-react/issues/151)
+**Priorità:** Media
+**Dipende da:** —
+
+### Motivazione
+
+Richiesta dal consumer `consuletica-crm`: in una modale un `DropdownSelect` vicino al fondo della finestra apre il menu
+sempre verso il basso, con solo lo spazio rimasto sotto (minimo 160px): si vede una voce sola. `AsyncDropdown` e
+`Dropdown` sanno già aprire verso l'alto (`placement="auto"`), ma `DropdownSelect` non lo passa.
+
+### Scope
+
+1. `DropdownSelect.placement?: 'auto' | 'top' | 'bottom'`, passato al menu; default `'auto'`.
+2. `llms-full.txt`, CHANGELOG, test.
+
+### Criteri di accettazione
+
+1. **AC1:** Senza spazio sotto e con più spazio sopra il menu si apre verso l'alto.
+2. **AC2:** Con spazio sotto si apre verso il basso, come prima.
+3. **AC3:** `placement="bottom"` apre sempre verso il basso.
+
+### Checklist
+
+- [x] `placement` in `DropdownSelect`, default `'auto'`
+- [x] Test `DropdownSelect.test.tsx`
+- [x] `llms-full.txt`, CHANGELOG
+- [ ] Release
+
+---
+
 ## CR-169 — AsyncDropdown: il menu di selezione completo
 
 **Stato:** ✅ done (3.30.0)

@@ -29,6 +29,8 @@ export interface DropdownSelectProps extends FormFieldProps {
     title?: string;
     feedback?: string;
     validator?: (value: FieldValue) => string | undefined;
+    /** CR-170 — where the menu opens: `auto` (default) below, or above when it does not fit below and there is more room above. */
+    placement?: 'auto' | 'top' | 'bottom';
 }
 
 const normalize = (text: string) => text.toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -44,6 +46,7 @@ export const DropdownSelect = ({
     title = undefined,
     feedback = undefined,
     validator = undefined,
+    placement = 'auto',
     onChange = undefined,
     defaultValue = undefined,
     inheritWrapperClassName = true,
@@ -83,6 +86,7 @@ export const DropdownSelect = ({
                     <AsyncDropdown<DropdownSelectOption>
                         trigger={trigger}
                         className="relative block w-full text-left"
+                        placement={placement}
                         triggerClassName={cn(fieldControlBaseClass, 'items-center text-left', error && 'border-destructive', className || theme.Select.className)}
                         loadItems={loadItems}
                         debounceMs={0}
