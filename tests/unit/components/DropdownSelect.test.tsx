@@ -72,6 +72,43 @@ describe('DropdownSelect', () => {
         await waitFor(() => expect(changes).toHaveBeenLastCalledWith(expect.objectContaining({ modello: 'runner/claude-code:haiku' })));
         expect(document.querySelector('input[type="hidden"][name="modello"]')).toHaveValue('runner/claude-code:haiku');
     });
+
+    // CR-170: a field `top` px from the top of an 800px viewport, a menu 900px tall.
+    const menuAt = async (top: number, placement?: 'auto' | 'top' | 'bottom') => {
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+        const rect = { top, bottom: top + 36, left: 100, right: 400, width: 300, height: 36, x: 100, y: top, toJSON: () => ({}) };
+        const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect as DOMRect);
+        const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(900);
+        try {
+            renderWithProviders(
+                <Form appearance="empty" showNotice={false} defaultValues={{ modello: 'vertex/gemini-4-argon' }}>
+                    <DropdownSelect name="modello" label="Modello" options={OPTIONS} placement={placement} />
+                </Form>,
+            );
+            return await openMenu();
+        } finally {
+            spy.mockRestore();
+            height.mockRestore();
+        }
+    };
+
+    it('opens the menu above when it does not fit below and there is more room above (CR-170)', async () => {
+        const menu = await menuAt(700);
+        expect(menu.style.bottom).toBe('104px');
+        expect(menu.style.top).toBe('');
+    });
+
+    it('opens the menu below when there is room below, as before (CR-170)', async () => {
+        const menu = await menuAt(10);
+        expect(menu.style.top).toBe('50px');
+        expect(menu.style.bottom).toBe('');
+    });
+
+    it('always opens below with placement="bottom" (CR-170)', async () => {
+        const menu = await menuAt(700, 'bottom');
+        expect(menu.style.top).toBe('740px');
+        expect(menu.style.bottom).toBe('');
+    });
 });
 
 describe('Select stays simple', () => {
