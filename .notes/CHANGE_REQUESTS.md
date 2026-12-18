@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-170 — DropdownSelect: il menu si apre verso l'alto quando sotto non c'è spazio
 
-**Stato:** 🔄 in progress
+**Stato:** ✅ done (3.32.0)
 **Issue:** [#151](https://github.com/sherpadvisorylab/llmnative-react/issues/151)
 **Priorità:** Media
 **Dipende da:** —

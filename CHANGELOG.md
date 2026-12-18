@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.32.0] - 2026-12-18
+
 ### Changed
 
 - CR-170 (#151): `DropdownSelect` opens its menu above when it does not fit below and there is more room above (a
