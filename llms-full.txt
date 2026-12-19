@@ -1777,7 +1777,8 @@ intestazioni sticky, come il picker dei modelli di `Chatbot`. `Select` resta il 
 `optgroup`); `searchable` di CR-135 è stato tolto.
 
 CR-170: `placement` (`'auto' | 'top' | 'bottom'`, default `'auto'`): il menu di `DropdownSelect` si apre verso il basso,
-o verso l'alto quando sotto non entra e sopra c'è più spazio (un campo in fondo a una modale).
+o verso l'alto quando sotto non entra e sopra c'è più spazio (un campo in fondo a una modale). CR-171: conta l'altezza
+delle voci anche quando arrivano dopo l'apertura; una volta sopra resta sopra finché è aperto.
 
 CR-137: `renderGroupHeader(group, items)` (contenuto dell'intestazione di un gruppo, es. nome e badge) e
 `getItemClassName(item)` (classe di una riga). Il picker dei modelli di `Chatbot` è un `AsyncDropdown`: cerca per
