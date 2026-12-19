@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-171 — Dropdown: `placement` auto anche quando le voci arrivano dopo l'apertura
 
-**Stato:** 🔄 in progress
+**Stato:** ✅ done (3.32.1)
 **Issue:** [#153](https://github.com/sherpadvisorylab/llmnative-react/issues/153)
 **Priorità:** Alta
 **Dipende da:** CR-170
@@ -187,7 +187,7 @@ dopo l'apertura: il menu ha solo la ricerca, entra sotto e resta sotto. Visto in
 - [x] `Dropdown`: misura del contenuto e `MutationObserver` mentre è aperto
 - [x] Test `DropdownSelect.test.tsx`
 - [x] CHANGELOG, `llms-full.txt`
-- [ ] Release
+- [x] Release
 
 ---
 
