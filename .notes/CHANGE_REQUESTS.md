@@ -160,6 +160,37 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-171 — Dropdown: `placement` auto anche quando le voci arrivano dopo l'apertura
+
+**Stato:** 🔄 in progress
+**Issue:** [#153](https://github.com/sherpadvisorylab/llmnative-react/issues/153)
+**Priorità:** Alta
+**Dipende da:** CR-170
+
+### Motivazione
+
+Con `placement='auto'` la direzione si sceglie all'apertura dall'altezza del menu. `AsyncDropdown` carica le voci
+dopo l'apertura: il menu ha solo la ricerca, entra sotto e resta sotto. Visto in `consuletica-crm` con 3.32.0.
+
+### Scope
+
+1. L'altezza è quella del contenuto: la somma degli `scrollHeight` delle parti del menu (intestazione, corpo, piede).
+2. Il menu si ricolloca quando il suo contenuto cambia mentre è aperto; una volta sopra resta sopra finché è aperto.
+
+### Criteri di accettazione
+
+1. **AC1:** Con le voci caricate dopo l'apertura che non entrano sotto e più spazio sopra, il menu si apre verso l'alto.
+2. **AC2:** I criteri di CR-170 restano veri.
+
+### Checklist
+
+- [x] `Dropdown`: misura del contenuto e `MutationObserver` mentre è aperto
+- [x] Test `DropdownSelect.test.tsx`
+- [x] CHANGELOG, `llms-full.txt`
+- [ ] Release
+
+---
+
 ## CR-170 — DropdownSelect: il menu si apre verso l'alto quando sotto non c'è spazio
 
 **Stato:** ✅ done (3.32.0)
@@ -189,7 +220,7 @@ sempre verso il basso, con solo lo spazio rimasto sotto (minimo 160px): si vede 
 - [x] `placement` in `DropdownSelect`, default `'auto'`
 - [x] Test `DropdownSelect.test.tsx`
 - [x] `llms-full.txt`, CHANGELOG
-- [ ] Release
+- [x] Release
 
 ---
 

@@ -104,6 +104,30 @@ describe('DropdownSelect', () => {
         expect(menu.style.bottom).toBe('');
     });
 
+    it('opens above once the items it loads after opening do not fit below (CR-171)', async () => {
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+        const rect = { top: 680, bottom: 716, left: 100, right: 400, width: 300, height: 36, x: 100, y: 680, toJSON: () => ({}) };
+        const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect as DOMRect);
+        // As a browser: an element is as tall as the items in it (the items arrive after the menu opens).
+        const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
+            return 30 + this.querySelectorAll('[role^="menuitem"], [role="option"]').length * 40;
+        });
+        try {
+            renderWithProviders(
+                <Form appearance="empty" showNotice={false} defaultValues={{ modello: 'vertex/gemini-4-argon' }}>
+                    <DropdownSelect name="modello" label="Modello" options={OPTIONS} />
+                </Form>,
+            );
+            const menu = await openMenu();
+            await waitFor(() => expect(within(menu).getAllByRole('menuitem').length).toBeGreaterThan(0));
+            await waitFor(() => expect(menu.style.bottom).toBe('124px'));
+            expect(menu.style.top).toBe('');
+        } finally {
+            spy.mockRestore();
+            height.mockRestore();
+        }
+    });
+
     it('always opens below with placement="bottom" (CR-170)', async () => {
         const menu = await menuAt(700, 'bottom');
         expect(menu.style.top).toBe('740px');

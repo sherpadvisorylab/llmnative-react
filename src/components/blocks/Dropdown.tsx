@@ -267,40 +267,55 @@ export const Dropdown = ({
     }, [staticOpen, open, updateOpen]);
     React.useEffect(() => {
         if (!open || staticOpen || !triggerRef.current) return;
-        const triggerRect = triggerRef.current.getBoundingClientRect();
-        const spaceBelow = window.innerHeight - triggerRect.bottom - 8;
-        const spaceAbove = triggerRect.top - 8;
+        // CR-171: once above, the menu stays above while open (no jump when a search shortens the list).
+        let above = false;
+        const place = () => {
+            if (!triggerRef.current) return;
+            const triggerRect = triggerRef.current.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - triggerRect.bottom - 8;
+            const spaceAbove = triggerRect.top - 8;
 
-        let resolved: 'top' | 'bottom';
-        if (placement === 'auto') {
-            const menuHeight = menuRef.current ? menuRef.current.scrollHeight : 240;
-            // Above only when it does not fit below and there is more room above: otherwise it stays
-            // below and scrolls within the room there (a trigger at the top of the page, e.g. a topbar).
-            resolved = spaceBelow < menuHeight + 8 && spaceAbove > spaceBelow ? 'top' : 'bottom';
-            setResolvedPlacement(resolved);
-        } else {
-            resolved = placement === 'top' ? 'top' : 'bottom';
-        }
+            let resolved: 'top' | 'bottom';
+            if (placement === 'auto') {
+                // CR-171: the height the content asks for, not the menu's own (capped by its max height, and
+                // without the items an AsyncDropdown loads after it opens): its parts' scroll heights.
+                const parts = menuRef.current ? Array.from(menuRef.current.children) as HTMLElement[] : [];
+                const menuHeight = parts.length ? parts.reduce((sum, part) => sum + part.scrollHeight, 0) : 240;
+                // Above only when it does not fit below and there is more room above: otherwise it stays
+                // below and scrolls within the room there (a trigger at the top of the page, e.g. a topbar).
+                above = above || (spaceBelow < menuHeight + 8 && spaceAbove > spaceBelow);
+                resolved = above ? 'top' : 'bottom';
+                setResolvedPlacement(resolved);
+            } else {
+                resolved = placement === 'top' ? 'top' : 'bottom';
+            }
 
-        const available = resolved === 'top' ? spaceAbove : spaceBelow;
-        setMaxMenuHeight(Math.max(160, available));
+            const available = resolved === 'top' ? spaceAbove : spaceBelow;
+            setMaxMenuHeight(Math.max(160, available));
 
-        if (strategy === 'absolute') return;
+            if (strategy === 'absolute') return;
 
-        // Fixed coords so menu escapes any stacking context (e.g. sticky topbar)
-        const isEnd = position === 'end';
-        const isStart = position === 'start';
-        setMenuCoords(
-            resolved === 'top'
-                ? {
-                    bottom: window.innerHeight - triggerRect.top + 4,
-                    ...(isEnd ? { right: window.innerWidth - triggerRect.right } : isStart ? { left: triggerRect.left } : { left: triggerRect.left }),
-                  }
-                : {
-                    top: triggerRect.bottom + 4,
-                    ...(isEnd ? { right: window.innerWidth - triggerRect.right } : isStart ? { left: triggerRect.left } : { left: triggerRect.left }),
-                  }
-        );
+            // Fixed coords so menu escapes any stacking context (e.g. sticky topbar)
+            const isEnd = position === 'end';
+            const isStart = position === 'start';
+            setMenuCoords(
+                resolved === 'top'
+                    ? {
+                        bottom: window.innerHeight - triggerRect.top + 4,
+                        ...(isEnd ? { right: window.innerWidth - triggerRect.right } : isStart ? { left: triggerRect.left } : { left: triggerRect.left }),
+                      }
+                    : {
+                        top: triggerRect.bottom + 4,
+                        ...(isEnd ? { right: window.innerWidth - triggerRect.right } : isStart ? { left: triggerRect.left } : { left: triggerRect.left }),
+                      }
+            );
+        };
+        place();
+        // CR-171: the content arrives after the menu opens (the items an AsyncDropdown loads): placed again then.
+        if (placement !== 'auto' || !menuRef.current || typeof MutationObserver === 'undefined') return;
+        const observer = new MutationObserver(() => { if (!above) place(); });
+        observer.observe(menuRef.current, { childList: true, subtree: true });
+        return () => observer.disconnect();
     }, [open, placement, position, staticOpen, strategy]);
 
     function isDropdownToggler(button: unknown): button is DropdownTogglerProps {

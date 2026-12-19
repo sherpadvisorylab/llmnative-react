@@ -196,6 +196,7 @@
 
 | CR | Real state | What is missing |
 |----|-----------|-----------------|
+| CR-171 | 🔄 in progress | `placement='auto'` misura il contenuto e si ricolloca quando le voci arrivano dopo l'apertura (`AsyncDropdown`, `DropdownSelect`). Richiesta da `consuletica-crm`. Issue #153. |
 | CR-164 | ⬜ todo | `Table` con `onReorder`: riordino da tastiera sulla maniglia (frecce, Home/End), fuoco tenuto, annuncio della posizione, come `SortableList`; anche Grid `reorderable`. Richiesta da `@llmnative/agentico` (Pagine, CR-050). Issue #145. |
 | CR-098 | ⬜ todo | Repeat: docs con nomi completi (raddoppiati da `setParentName`), firma children sbagliata, `layout="vertical"` che non disegna nulla, pulsanti senza nome accessibile. Issue #69. |
 | CR-072 | **Diagnosed — not fixable via config alone** | 890 `tsc --noEmit` errori in `clients/showcase` causati da TypeScript 6.0.3: named exports da `.d.ts` files fuori dallo scope del progetto (`include: ["src"]`) non sono visibili in modalità named import (`import { Icon }`), mentre `import * as` e `typeof import()` funzionano. Tentate: `paths`, `moduleResolution: node10/bundler`, `include` espanso, `.ts` proxy, `.d.ts` proxy, skipLibCheck toggle — stesso risultato. Root cause: regressione TS 6.0.3 nel cross-project type resolution. `npm run build` (Vite/esbuild) è l'unico gate reale e passa. 15 errori prismjs risolti (wildcard declaration in `vite-env.d.ts`). Issue #14 aperta. |
