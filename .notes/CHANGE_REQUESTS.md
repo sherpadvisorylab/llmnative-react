@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-173 — DropdownSelect: il testo dell'opzione scelta
 
-**Stato:** 🔄 in corso
+**Stato:** ✅ done (3.34.0)
 **Issue:** [#157](https://github.com/sherpadvisorylab/llmnative-react/issues/157)
 **Priorità:** Media
 **Dipende da:** CR-136
@@ -188,7 +188,7 @@ progetto per server, ma come valore vuole solo il namespace, che contiene già l
 - [x] `DropdownSelectOption.selectedLabel`
 - [x] Test `DropdownSelect.test.tsx`
 - [x] CHANGELOG, `llms-full.txt`
-- [ ] Release
+- [x] Release
 
 ---
 

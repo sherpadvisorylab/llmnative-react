@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.34.0] - 2026-12-22
+
 ### Added
 
 - CR-173 (#157): `DropdownSelectOption.selectedLabel`: the text of the field when that option is chosen (e.g. only the
