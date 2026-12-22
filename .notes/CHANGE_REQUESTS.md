@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-172 — ChatQuestions: un'azione dell'app accanto a Next
 
-**Stato:** 🔄 in progress
+**Stato:** ✅ done (3.33.0)
 **Issue:** [#155](https://github.com/sherpadvisorylab/llmnative-react/issues/155)
 **Priorità:** Media
 **Dipende da:** CR-110
@@ -191,7 +191,7 @@ dell'app: il posto naturale è nella barra in basso, accanto a Next.
 - [x] `ChatQuestions.footerActions`
 - [x] Test `Chat.test.tsx`
 - [x] CHANGELOG, `llms-full.txt`
-- [ ] Release
+- [x] Release
 
 ---
 

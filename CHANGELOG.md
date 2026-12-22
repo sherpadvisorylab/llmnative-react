@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.33.0] - 2026-12-22
+
 ### Added
 
 - CR-172 (#155): `ChatQuestions.footerActions`: actions of the app in the footer, right before Back/Next/Submit on the
