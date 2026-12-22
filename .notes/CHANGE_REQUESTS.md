@@ -160,6 +160,38 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-173 — DropdownSelect: il testo dell'opzione scelta
+
+**Stato:** 🔄 in corso
+**Issue:** [#157](https://github.com/sherpadvisorylab/llmnative-react/issues/157)
+**Priorità:** Media
+**Dipende da:** CR-136
+
+### Motivazione
+
+`DropdownSelect` mostra l'opzione scelta come `gruppo · etichetta`. Agentico (CR-087) raggruppa le memorie di un
+progetto per server, ma come valore vuole solo il namespace, che contiene già l'organizzazione.
+
+### Scope
+
+1. `DropdownSelectOption.selectedLabel?: string`: il testo del campo quando l'opzione è scelta.
+2. Senza, il comportamento di prima; le righe del menu e la ricerca non cambiano.
+
+### Criteri di accettazione
+
+1. **AC1:** Con `selectedLabel` il campo mostra solo quel testo.
+2. **AC2:** Senza, `gruppo · etichetta` come prima.
+3. **AC3:** Le righe del menu restano sotto le intestazioni.
+
+### Checklist
+
+- [x] `DropdownSelectOption.selectedLabel`
+- [x] Test `DropdownSelect.test.tsx`
+- [x] CHANGELOG, `llms-full.txt`
+- [ ] Release
+
+---
+
 ## CR-172 — ChatQuestions: un'azione dell'app accanto a Next
 
 **Stato:** ✅ done (3.33.0)

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- CR-173 (#157): `DropdownSelectOption.selectedLabel`: the text of the field when that option is chosen (e.g. only the
+  namespace of a memory listed under the header of its server). Without it the field shows `group · label`, as before;
+  the rows of the menu do not change.
+
 ## [3.33.0] - 2026-12-22
 
 ### Added

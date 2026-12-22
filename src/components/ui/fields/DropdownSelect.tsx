@@ -19,6 +19,8 @@ export interface DropdownSelectOption {
     group?: string;
     /** More on the right of its row (a price, a region). */
     hint?: React.ReactNode;
+    /** CR-173 — the text of the field when it is the one chosen; absent: `group · label` (or the label, without a group). */
+    selectedLabel?: string;
 }
 
 export interface DropdownSelectProps extends FormFieldProps {
@@ -70,7 +72,7 @@ export const DropdownSelect = ({
     const trigger = (
         <span className="flex w-full min-w-0 items-center justify-between gap-2" title={title}>
             <span className={cn('truncate', !chosen && !current && 'text-muted-foreground')}>
-                {chosen ? (chosen.group ? `${chosen.group} · ${chosen.label}` : chosen.label) : (current || placeholder || dict.placeholder)}
+                {chosen ? (chosen.selectedLabel ?? (chosen.group ? `${chosen.group} · ${chosen.label}` : chosen.label)) : (current || placeholder || dict.placeholder)}
             </span>
             <Icon name="chevron-down" size={14} className="shrink-0 text-muted-foreground" />
         </span>

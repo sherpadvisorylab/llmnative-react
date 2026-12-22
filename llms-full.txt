@@ -1782,6 +1782,9 @@ CR-170: `placement` (`'auto' | 'top' | 'bottom'`, default `'auto'`): il menu di 
 o verso l'alto quando sotto non entra e sopra c'è più spazio (un campo in fondo a una modale). CR-171: conta l'altezza
 delle voci anche quando arrivano dopo l'apertura; una volta sopra resta sopra finché è aperto.
 
+CR-173: `selectedLabel` di un'opzione è il testo del campo quando quella è scelta (es. solo il namespace di una
+memoria raggruppata per server); senza, il campo mostra `gruppo · etichetta`. Le righe del menu non cambiano.
+
 CR-137: `renderGroupHeader(group, items)` (contenuto dell'intestazione di un gruppo, es. nome e badge) e
 `getItemClassName(item)` (classe di una riga). Il picker dei modelli di `Chatbot` è un `AsyncDropdown`: cerca per
 nome, valore e gruppo, con i gruppi, il loro `groupBadge` e i prezzi; il raggruppamento vive solo in `AsyncDropdown`.
