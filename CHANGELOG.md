@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- CR-172 (#155): `ChatQuestions.footerActions`: actions of the app in the footer, right before Back/Next/Submit on the
+  same row (e.g. a link that leaves the questions). Shown only while the questions can be answered (not with `answers`,
+  not `disabled`); the keys pressed inside them are not taken by the keyboard of the questions.
+
 ## [3.32.1] - 2026-12-19
 
 ### Fixed
