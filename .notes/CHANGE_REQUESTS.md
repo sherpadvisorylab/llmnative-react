@@ -160,6 +160,41 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-172 — ChatQuestions: un'azione dell'app accanto a Next
+
+**Stato:** 🔄 in progress
+**Issue:** [#155](https://github.com/sherpadvisorylab/llmnative-react/issues/155)
+**Priorità:** Media
+**Dipende da:** CR-110
+
+### Motivazione
+
+Agentico ancora le domande di un agente al posto del campo di testo e, con la sua CR-088, la persona può uscirne per
+scrivere a parole sue. Il link stava sotto il componente perché `ChatQuestions` non aveva un posto per un'azione
+dell'app: il posto naturale è nella barra in basso, accanto a Next.
+
+### Scope
+
+1. `ChatQuestionsProps.footerActions?: React.ReactNode`, nel piè subito prima di Indietro/Avanti/Invia, sulla stessa
+   riga; il suggerimento della tastiera resta a sinistra.
+2. Solo mentre le domande si rispondono: non con `answers` né con `disabled`.
+3. I tasti premuti dentro le azioni non li prende la tastiera delle domande (`data-rf-footer-actions`).
+
+### Criteri di accettazione
+
+1. **AC1:** `footerActions` è reso prima di Next, sulla stessa riga.
+2. **AC2:** Non è reso con `answers` né con `disabled`.
+3. **AC3:** Numeri e Invio dentro le azioni non scelgono e non proseguono.
+
+### Checklist
+
+- [x] `ChatQuestions.footerActions`
+- [x] Test `Chat.test.tsx`
+- [x] CHANGELOG, `llms-full.txt`
+- [ ] Release
+
+---
+
 ## CR-171 — Dropdown: `placement` auto anche quando le voci arrivano dopo l'apertura
 
 **Stato:** ✅ done (3.32.1)

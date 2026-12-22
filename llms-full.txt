@@ -1608,6 +1608,8 @@ Parti di un messaggio di un modello, da comporre nel proprio thread (anche accan
 // Ruoli tablist/tab/tabpanel, radiogroup/radio o group/checkbox.
 // Scelta singola: il click sceglie e passa alla domanda dopo. onSubmit che rifiuta lascia il form.
 // answers={[…]} mostra un insieme già risposto (sola lettura); disabled, autoFocus, submitLabel,
+// footerActions (CR-172): azioni dell'app nel piè, subito prima di Indietro/Avanti/Invia, solo mentre si risponde
+// (non con answers né disabled); i tasti premuti lì non li prende la tastiera delle domande.
 // classNames={{ root, tabs, tab, panel, question, option, optionSelected, footer, summary }}
 
 // Il lavoro di un agente (CR-123), come negli assistenti AI: gruppi di passi (icona, label, quanti,

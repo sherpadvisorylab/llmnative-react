@@ -134,6 +134,31 @@ const QUESTIONS: ChatQuestion[] = [
 ];
 
 describe('ChatQuestions', () => {
+    it('shows the footer actions of the app before Next, only while answerable, and leaves their keys alone (CR-172)', () => {
+        const leave = vi.fn();
+        const actions = <button type="button" onClick={leave}>Skip</button>;
+        const { unmount } = renderIn(<ChatQuestions questions={QUESTIONS} footerActions={actions} />);
+        const skip = screen.getByRole('button', { name: 'Skip' });
+        const next = screen.getByRole('button', { name: 'Next' });
+        // Same row, right before Next.
+        expect(skip.parentElement?.parentElement).toBe(next.parentElement);
+        expect(skip.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        // A number key or Enter on it is not a choice of the questions.
+        fireEvent.keyDown(skip, { key: '1' });
+        fireEvent.keyDown(skip, { key: 'Enter' });
+        expect(screen.getByRole('radio', { name: /Postgres/ })).toHaveAttribute('aria-checked', 'false');
+        expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
+        fireEvent.click(skip);
+        expect(leave).toHaveBeenCalledTimes(1);
+        unmount();
+
+        const disabled = renderIn(<ChatQuestions questions={QUESTIONS} footerActions={actions} disabled />);
+        expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+        disabled.unmount();
+        renderIn(<ChatQuestions questions={QUESTIONS} footerActions={actions} answers={[{ values: ['SQLite'] }, { values: ['Auth'] }]} />);
+        expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    });
+
     it('shows one tab per question plus the review, numbered choices and the recommended one', () => {
         renderIn(<ChatQuestions questions={QUESTIONS} />);
         const tabs = screen.getAllByRole('tab');

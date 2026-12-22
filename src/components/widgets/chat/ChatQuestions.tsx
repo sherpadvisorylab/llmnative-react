@@ -79,6 +79,12 @@ export interface ChatQuestionsProps {
     autoFocus?: boolean;
     /** Text of the submit button. */
     submitLabel?: string;
+    /**
+     * CR-172 — Actions of the app in the footer, right before Back/Next/Submit on the same row (e.g. a link that
+     * leaves the questions). Shown only while the questions can be answered: not with `answers`, not `disabled`. Keys
+     * pressed inside them are not taken by the keyboard of the questions.
+     */
+    footerActions?: React.ReactNode;
     className?: string;
     classNames?: ChatQuestionsClassNames;
 }
@@ -170,6 +176,7 @@ export default function ChatQuestions({
     disabled = false,
     autoFocus = false,
     submitLabel,
+    footerActions,
     className,
     classNames,
 }: ChatQuestionsProps) {
@@ -304,6 +311,8 @@ export default function ChatQuestions({
     const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         if (locked) return;
         const target = event.target as HTMLElement;
+        // CR-172: the actions of the app keep their own keys.
+        if (target.closest('[data-rf-footer-actions]')) return;
         if (target.tagName === 'TEXTAREA') {
             // Enter adds a line; Ctrl/Cmd+Enter continues (not while an IME is composing).
             if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) {
@@ -563,6 +572,9 @@ export default function ChatQuestions({
                         : nq && lastMarker >= 0 ? interpolate(dict.keyboardHint, { first: markerOf(0, nq.numbering), last: markerOf(lastMarker, nq.numbering) }) : null}
                 </span>
                 <div className="ms-auto flex items-center gap-2">
+                    {footerActions && !disabled && (
+                        <div data-rf-footer-actions="" className="flex items-center gap-2">{footerActions}</div>
+                    )}
                     {hasReview && tab > 0 && (
                         <button type="button" onClick={() => go(tab - 1)} disabled={locked} className={cn(BUTTON, 'border border-border hover:bg-accent')}>
                             {dict.back}
