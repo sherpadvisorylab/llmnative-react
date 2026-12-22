@@ -55,6 +55,23 @@ describe('DropdownSelect', () => {
         expect(document.querySelector('input[type="hidden"][name="modello"]')).toHaveValue('vertex/gemini-4-argon');
     });
 
+    it('CR-173: shows the selectedLabel of the chosen option, and its row stays under its group', async () => {
+        const options = [
+            { label: 'sherpalab:testt', value: 'm1|sherpalab:testt', group: 'sherpalab', selectedLabel: 'sherpalab:testt' },
+            { label: 'sherpalab:other', value: 'm1|sherpalab:other', group: 'sherpalab', selectedLabel: 'sherpalab:other' },
+        ];
+        renderWithProviders(
+            <Form appearance="empty" showNotice={false} defaultValues={{ memoria: 'm1|sherpalab:testt' }}>
+                <DropdownSelect name="memoria" label="Memoria" options={options} />
+            </Form>,
+        );
+        const trigger = screen.getByRole('button', { name: 'sherpalab:testt' });
+        expect(trigger.textContent).not.toContain('·');
+        fireEvent.click(trigger);
+        const group = await screen.findByRole('group', { name: 'sherpalab' });
+        expect(within(group).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['sherpalab:testt', 'sherpalab:other']);
+    });
+
     it('searches on label, value and group, groups the rows and writes the choice to the form', async () => {
         const changes = vi.fn();
         renderWithProviders(
