@@ -1,7 +1,7 @@
 import { fetchJson } from '../../libs/fetch';
 import { proxyFetch } from '../proxy/core';
 import type { AIProviderDefinition } from './shared';
-import { completeOpenCode, isOpenCodeFreeTierModel } from './opencode';
+import { completeOpenCode, openCodeChatModels } from './opencode';
 
 // OpenCode Go (CR-118): a subscription at a fixed price (from $10 a month, limits in dollars per model on
 // 5 hours, a week and a month) to about thirty models, used from any client with its API key. The same
@@ -44,11 +44,8 @@ export const OPENCODE_GO_PROVIDER_DEFINITION: AIProviderDefinition = {
     capabilities: { supportsTemperature: true, supportsVision: true, supportsDocuments: true },
     discoverModels: async (apiKey) => {
         const response = await fetchJson(OPENCODE_GO_MODELS_URL, { headers: { Authorization: `Bearer ${apiKey}` } }, proxyFetch);
-        const items: Array<{ id?: string }> = Array.isArray(response?.data) ? response.data : [];
-        return items
-            .map((entry) => entry.id)
-            .filter((value): value is string => typeof value === 'string' && value.length > 0)
-            .filter((id) => !isOpenCodeFreeTierModel(id));
+        // Only the chat models of the listing (CR-174), as Zen.
+        return openCodeChatModels(response?.data);
     },
     // The conversation keeps its session (logId, the same on every turn); a single request gets one of its own.
     complete: (apiKey, request) => completeOpenCode(OPENCODE_GO_CHAT_URL, 'OpenCode Go', apiKey, request, { [OPENCODE_GO_SESSION_HEADER]: request.logId || newSessionId() }),

@@ -160,6 +160,44 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-174 — OpenCode: solo i modelli di chat del listino
+
+**Stato:** 🔄 in progress
+**Issue:** [#159](https://github.com/sherpadvisorylab/llmnative-react/issues/159)
+**Priorità:** Media
+**Dipende da:** CR-118
+
+### Motivazione
+
+Il provider OpenCode (e OpenCode Go) offre ogni modello del listino di Zen e li chiama tutti su `chat/completions`. Il
+listino dice il `type` di ogni voce: 93 su 145 sono `chat`, le altre `decision` (System One, es. `jev-1.13`), immagini,
+video, embeddings, voce. Verificato con una chiave reale (2026-12-28): un modello `chat` risponde su `chat/completions`
+anche quando il listino gli dà un'altra API (Zen traduce, es. `claude-haiku-4-5`); `jev-1.13` risponde
+`400 ModelProtocolUnsupported`, e in Agentico il titolo automatico delle chat falliva in silenzio con lui. Non servono
+adattatori per API.
+
+### Scope
+
+1. `discoverModels` di OpenCode e di OpenCode Go tengono solo le voci con `type: "chat"`; una voce senza `type` resta.
+2. Correggere il commento di `discoverModels`.
+
+Fuori scope: i modelli `decision` (API `systemone`), da valutare a parte.
+
+### Criteri di accettazione
+
+1. **AC1:** Un modello con `type` diverso da `chat` (es. `jev-1.13`) non compare tra i modelli di OpenCode né di Go.
+2. **AC2:** Un modello `chat` compare come oggi, anche se il listino gli dà un'API diversa da `chat-completions`.
+3. **AC3:** Un listino senza `type` dà gli stessi modelli di prima.
+
+### Checklist
+
+- [ ] `openCodeChatModels` in `opencode.ts`, usata da OpenCode e OpenCode Go
+- [ ] Test con un listino misto
+- [ ] CHANGELOG, `llms-full.txt`
+- [ ] Release
+
+---
+
 ## CR-173 — DropdownSelect: il testo dell'opzione scelta
 
 **Stato:** ✅ done (3.34.0)

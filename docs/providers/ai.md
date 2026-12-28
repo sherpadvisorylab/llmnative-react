@@ -145,7 +145,7 @@ All built-in providers now follow this pattern:
 - `openai`, `openrouter`, `deepseek`, `mistral`, `openai-compatible` -> `GET /models`
 - `gemini` -> `GET /v1beta/models`
 - `anthropic` -> `GET /v1/models`
-- `opencode` -> `GET /zen/v1/models`, without free-tier models (`*-free`, `big-pickle`): Zen rejects them outside the OpenCode app
+- `opencode` -> `GET /zen/v1/models`, only the chat models (`type: "chat"`, CR-174) and without free-tier models (`*-free`, `big-pickle`): Zen rejects them outside the OpenCode app
 - `cloudflare` -> `GET /accounts/{accountId}/ai/models/search?task=Text Generation` (Workers AI has no OpenAI-style `/models`), without experimental, Workers Paid-only and safety-classifier models
 - `groq` -> `GET /openai/v1/models`, active chat models only (no whisper, TTS or guard/safeguard classifiers)
 
@@ -249,7 +249,7 @@ Built-in AI adapters now live one file per provider inside `src/providers/ai/`:
 
 This keeps the public API unchanged while making the provider layer easier to extend and audit.
 
-`openrouter` is implemented as a dedicated preset on top of the shared `openaiCompatible.ts` base adapter. `opencode` uses the official Zen model catalog (every listed model speaks the same chat-completions wire format through the Zen gateway) and drops the free-tier models, which Zen answers with "OpenCode's free tier can only be used from within OpenCode".
+`openrouter` is implemented as a dedicated preset on top of the shared `openaiCompatible.ts` base adapter. `opencode` uses the official Zen model catalog and keeps only its chat models (`type: "chat"`, CR-174): every one of them answers on the chat-completions endpoint, whatever API the listing gives it (Zen translates), while the `decision` models (System One, e.g. `jev-1.13`) answer `ModelProtocolUnsupported` and the image, video, embedding and voice models are no chat. An entry without `type` (an older listing) stays. It also drops the free-tier models, which Zen answers with "OpenCode's free tier can only be used from within OpenCode".
 
 ## Cloudflare Workers AI
 

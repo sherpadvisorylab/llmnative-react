@@ -1721,6 +1721,11 @@ Il nome canonico toglie data, Free, Latest e host o regione tra parentesi; una m
 alias `~`, non free tier, non datato). I provider sono le chiavi di models.dev, le stesse di opencode.
 Puro: anche da `@llmnative/react/server`.
 
+I modelli che `opencode` e `opencode-go` offrono (CR-174): solo quelli del listino di Zen con `type: "chat"`, senza il
+free tier. Rispondono tutti su Chat Completions, qualunque API il listino dia loro (Zen traduce); i `decision`
+(System One, es. `jev-1.13`), le immagini, i video, gli embeddings e la voce restano fuori. Una voce senza `type`
+resta.
+
 ### Chiavi tenute dal server (CR-102)
 
 Per un'app che non mette mai le chiavi dei provider nel browser. Il browser conosce solo quali
