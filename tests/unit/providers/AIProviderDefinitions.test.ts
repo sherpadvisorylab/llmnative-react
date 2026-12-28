@@ -32,7 +32,7 @@ import { parseTextResponse, createBrowserTransportError } from '../../../src/pro
 import { ANTHROPIC_PROVIDER_DEFINITION } from '../../../src/providers/ai/anthropic';
 import { createOpenAICompatibleProviderDefinition } from '../../../src/providers/ai/openaiCompatible';
 import { GEMINI_PROVIDER_DEFINITION } from '../../../src/providers/ai/gemini';
-import { OPENCODE_PROVIDER_DEFINITION, isOpenCodeFreeTierModel } from '../../../src/providers/ai/opencode';
+import { OPENCODE_PROVIDER_DEFINITION, isOpenCodeFreeTierModel, openCodeChatModels } from '../../../src/providers/ai/opencode';
 import { OPENCODE_GO_PROVIDER_DEFINITION } from '../../../src/providers/ai/opencodeGo';
 import * as fetchLib from '../../../src/libs/fetch';
 import * as proxy from '../../../src/providers/proxy';
@@ -526,6 +526,13 @@ describe('OPENCODE_GO_PROVIDER_DEFINITION', () => {
         expect((mockFetchJson().mock.calls[0][1].headers as Record<string, string>).Authorization).toBe('Bearer key');
     });
 
+    it('lists only its chat models (CR-174)', async () => {
+        mockFetchJson().mockResolvedValueOnce({ data: [
+            { id: 'kimi-k3', type: 'chat' }, { id: 'jev-1.13', type: 'decision' }, { id: 'claude-haiku-5-5', type: 'chat', api: { messages: {} } },
+        ] });
+        expect(await OPENCODE_GO_PROVIDER_DEFINITION.discoverModels('key')).toEqual(['kimi-k3', 'claude-haiku-5-5']);
+    });
+
     it('calls the endpoint of Go with the key and the session of the conversation', async () => {
         mockFetchJson().mockResolvedValueOnce({ choices: [{ message: { content: 'ok' } }] });
         await OPENCODE_GO_PROVIDER_DEFINITION.complete('key', { prompt: 'Say hi', model: 'kimi-k3', logId: 'conv-123' });
@@ -558,6 +565,25 @@ describe('OPENCODE_PROVIDER_DEFINITION', () => {
 
         expect(await OPENCODE_PROVIDER_DEFINITION.discoverModels('key')).toEqual(['deepseek-v4.1-flash', 'kimi-k3']);
         expect(OPENCODE_PROVIDER_DEFINITION.fallbackModels.some(isOpenCodeFreeTierModel)).toBe(false);
+    });
+
+    // CR-174: the listing gives the type of each model; only the chat ones answer on Chat Completions.
+    it('offers only the chat models of the listing, whatever API each lists', async () => {
+        mockFetchJson().mockResolvedValueOnce({ data: [
+            { id: 'deepseek-v4.1-flash', type: 'chat', api: { 'chat-completions': {} } },
+            { id: 'claude-haiku-4-5', type: 'chat', api: { messages: {} } },
+            { id: 'gpt-5', type: 'chat', api: { responses: {} } },
+            { id: 'jev-1.13', type: 'decision', api: { systemone: {} } },
+            { id: 'seedream-5.5', type: 'image' },
+            { id: 'text-embedding-3-small', type: 'embedding' },
+            { id: 'mimo-v2.6-flash-free', type: 'chat' },
+        ] });
+        expect(await OPENCODE_PROVIDER_DEFINITION.discoverModels('key')).toEqual(['deepseek-v4.1-flash', 'claude-haiku-4-5', 'gpt-5']);
+    });
+
+    it('keeps every model of a listing without types, as before', () => {
+        expect(openCodeChatModels([{ id: 'kimi-k3' }, { id: 'glm-5.3', object: 'model' }, { id: '' }, {}])).toEqual(['kimi-k3', 'glm-5.3']);
+        expect(openCodeChatModels(undefined)).toEqual([]);
     });
 
     describe('complete()', () => {

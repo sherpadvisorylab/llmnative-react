@@ -37,7 +37,26 @@ export const isOpenCodeFreeTierModel = (id: string) =>
 
 type OpenCodeModelEntry = {
     id?: string;
+    /** What the model does (`chat`, `decision`, `image`, `video`, `embedding`, `speech`, …); absent in older listings. */
+    type?: string;
 };
+
+/**
+ * The models of a listing of OpenCode (Zen or Go) a chat can use (CR-174): those of `type` `chat`, the free tier left
+ * out. Each entry also names the APIs it speaks (`api`, `recommended_api`), but every `chat` model answers on the one
+ * Chat Completions endpoint, whatever API it lists (Zen translates: `claude-haiku-4-5`, listed on `messages`, answers
+ * there; verified 2026-12-28). The others do not: a `decision` model (`jev-1.13`, System One) answers
+ * `400 ModelProtocolUnsupported`, and the image, video, embedding and voice models are no chat. An entry without `type`
+ * (an older listing) stays.
+ */
+export function openCodeChatModels(items: unknown): string[] {
+    const entries: OpenCodeModelEntry[] = Array.isArray(items) ? items : [];
+    return entries
+        .filter((entry) => entry?.type === undefined || entry.type === 'chat')
+        .map((entry) => entry?.id)
+        .filter((value): value is string => typeof value === 'string' && value.length > 0)
+        .filter((id) => !isOpenCodeFreeTierModel(id));
+}
 
 export const OPENCODE_PROVIDER_DEFINITION: AIProviderDefinition = {
     id: 'opencode',
@@ -65,21 +84,8 @@ export const OPENCODE_PROVIDER_DEFINITION: AIProviderDefinition = {
                     ? response
                     : [];
 
-        // Every model `/zen/v1/models` lists is already invokable through the one Zen gateway
-        // endpoint above (OPENCODE_CHAT_URL) — Zen normalizes all of them to the same
-        // OpenAI-compatible chat-completions wire format regardless of the underlying provider
-        // (xAI, NVIDIA, MiniMax, ...), so there is no real per-model compatibility check to make
-        // here. A previous filter tried to check `entry.endpoint`/`entry.ai_sdk_package`, fields
-        // this endpoint's response never actually carries (verified against the live response —
-        // every entry is just `{id, object, created, owned_by}`) — it silently matched nothing,
-        // so `discoverModels` always returned an empty array and every caller fell back to
-        // `OPENCODE_FALLBACK_MODELS` unconditionally (see `AIProvider.getCapabilities` in
-        // shared.ts: falls back only when `discovered.length === 0`). Real discovery never
-        // actually ran; this list was always the static fallback in practice.
-        return items
-            .map((entry: OpenCodeModelEntry) => entry.id)
-            .filter((value: unknown): value is string => typeof value === 'string' && value.length > 0)
-            .filter((id: string) => !isOpenCodeFreeTierModel(id));
+        // The listing gives the type of each model: only the chat ones answer on OPENCODE_CHAT_URL (CR-174).
+        return openCodeChatModels(items);
     },
     complete: (apiKey, request) => completeOpenCode(OPENCODE_CHAT_URL, 'OpenCode', apiKey, request),
 };

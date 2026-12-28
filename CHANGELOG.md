@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- CR-174 (#159): OpenCode and OpenCode Go offer only the chat models of their listing (`type: "chat"`). The listing of
+  Zen also has `decision` models (System One, e.g. `jev-1.13`), images, video, embeddings and voice: they were offered
+  and did not answer a chat (`400 ModelProtocolUnsupported`). Every chat model answers on Chat Completions whatever
+  API the listing gives it (Zen translates), so no adapter changes. A listing without `type` gives the same models as
+  before. `openCodeChatModels(items)` in `providers/ai/opencode`.
+
 ## [3.34.0] - 2026-12-22
 
 ### Added
