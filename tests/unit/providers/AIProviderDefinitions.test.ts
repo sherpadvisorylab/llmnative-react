@@ -28,7 +28,8 @@ vi.mock('../../../src/conf/Prompt', () => ({
 
 // ── Imports after mocks ───────────────────────────────────────────────────────
 
-import { parseTextResponse, createBrowserTransportError } from '../../../src/providers/ai/shared';
+import { parseTextResponse, createBrowserTransportError, MODEL_CACHE_PREFIX } from '../../../src/providers/ai/shared';
+import { createAIProvider } from '../../../src/providers/ai';
 import { ANTHROPIC_PROVIDER_DEFINITION } from '../../../src/providers/ai/anthropic';
 import { createOpenAICompatibleProviderDefinition } from '../../../src/providers/ai/openaiCompatible';
 import { GEMINI_PROVIDER_DEFINITION } from '../../../src/providers/ai/gemini';
@@ -579,6 +580,16 @@ describe('OPENCODE_PROVIDER_DEFINITION', () => {
             { id: 'mimo-v2.6-flash-free', type: 'chat' },
         ] });
         expect(await OPENCODE_PROVIDER_DEFINITION.discoverModels('key')).toEqual(['deepseek-v4.1-flash', 'claude-haiku-4-5', 'gpt-5']);
+    });
+
+    // The list cached before CR-174 (with jev-1.13) is not served: the cache key went up to v4.
+    it('does not serve a list cached by an older version', async () => {
+        localStorage.setItem('ai.models.v3.opencode', JSON.stringify({ fetchedAt: Date.now(), items: [{ id: 'opencode/jev-1.13', provider: 'opencode', model: 'jev-1.13', label: 'jev-1.13' }] }));
+        mockFetchJson().mockResolvedValueOnce({ data: [{ id: 'deepseek-v4.1-flash', type: 'chat' }, { id: 'jev-1.13', type: 'decision' }] });
+        const capabilities = await createAIProvider(OPENCODE_PROVIDER_DEFINITION, 'key').getCapabilities();
+        expect(MODEL_CACHE_PREFIX).toBe('ai.models.v4.');
+        expect(capabilities.models.map((model) => model.model)).toEqual(['deepseek-v4.1-flash']);
+        localStorage.clear();
     });
 
     it('keeps every model of a listing without types, as before', () => {

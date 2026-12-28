@@ -135,7 +135,7 @@ At runtime the orchestrator:
 - calls the provider model-list endpoint when available;
 - normalizes the result into `{ id, provider, model, label, pricing? }`;
 - attaches token prices (see [Model pricing](#model-pricing));
-- caches it in `localStorage` for 24 hours (`ai.models.v3.<provider>`);
+- caches it in `localStorage` for 24 hours (`ai.models.v4.<provider>`; the version goes up whenever what discovery returns changes, so an older list is not served);
 - falls back to a minimal static list if discovery fails.
 
 This is what powers the `Prompt` model selector.

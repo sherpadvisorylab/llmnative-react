@@ -195,6 +195,8 @@ Fuori scope: i modelli `decision` (API `systemone`), da valutare a parte.
 - [x] Test con un listino misto
 - [x] CHANGELOG, `llms-full.txt`
 - [x] Release
+- [x] La chiave della cache dei modelli nel browser a `ai.models.v4.` (3.34.2): la lista salvata dalla 3.34.0 restava
+      fino a 24 ore, con `jev-1.13` dentro
 
 ---
 
