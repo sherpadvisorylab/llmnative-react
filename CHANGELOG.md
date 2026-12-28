@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.34.2] - 2026-12-28
+
 ### Fixed
 
 - CR-174 (#159): the models of a provider cached in the browser are kept under `ai.models.v4.<provider>`. The lists
