@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.34.1] - 2026-12-28
+
 ### Fixed
 
 - CR-174 (#159): OpenCode and OpenCode Go offer only the chat models of their listing (`type: "chat"`). The listing of

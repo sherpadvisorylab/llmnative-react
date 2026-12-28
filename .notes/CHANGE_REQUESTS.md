@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-174 — OpenCode: solo i modelli di chat del listino
 
-**Stato:** 🔄 in progress
+**Stato:** ✅ done (3.34.1)
 **Issue:** [#159](https://github.com/sherpadvisorylab/llmnative-react/issues/159)
 **Priorità:** Media
 **Dipende da:** CR-118
@@ -191,10 +191,10 @@ Fuori scope: i modelli `decision` (API `systemone`), da valutare a parte.
 
 ### Checklist
 
-- [ ] `openCodeChatModels` in `opencode.ts`, usata da OpenCode e OpenCode Go
-- [ ] Test con un listino misto
-- [ ] CHANGELOG, `llms-full.txt`
-- [ ] Release
+- [x] `openCodeChatModels` in `opencode.ts`, usata da OpenCode e OpenCode Go
+- [x] Test con un listino misto
+- [x] CHANGELOG, `llms-full.txt`
+- [x] Release
 
 ---
 
