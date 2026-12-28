@@ -115,8 +115,9 @@ export type AIModelCatalog = {
 };
 
 // Bumped whenever discovery output changes shape or content, so stale lists are not served for
-// up to a day: v2 added `pricing`, v3 drops OpenCode's free-tier models (unusable via API).
-const MODEL_CACHE_PREFIX = 'ai.models.v3.';
+// up to a day: v2 added `pricing`, v3 drops OpenCode's free-tier models (unusable via API), v4 keeps only
+// OpenCode's chat models (CR-174: no `decision`, image, video, voice models).
+export const MODEL_CACHE_PREFIX = 'ai.models.v4.';
 const MODEL_CACHE_TTL_MS = 1000 * 60 * 60 * 24;
 
 /** The Claude models that take `output_config.effort`: 4.6 and later (older ones reject it). */

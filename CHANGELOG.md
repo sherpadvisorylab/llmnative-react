@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- CR-174 (#159): the models of a provider cached in the browser are kept under `ai.models.v4.<provider>`. The lists
+  cached by 3.34.0 and earlier (`v3`, with OpenCode's `decision` models such as `jev-1.13`) are no longer served for up
+  to a day after the update.
+
 ## [3.34.1] - 2026-12-28
 
 ### Fixed
