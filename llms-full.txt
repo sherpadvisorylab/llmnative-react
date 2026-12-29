@@ -1655,6 +1655,11 @@ const catalog   = getAIModelCatalog()       // modelli disponibili
 // e raggruppa per provider (ChatbotModelOption.group = providerLabel) con header sticky.
 // CR-121: il pulsante mostra la `label` del modello scelto (non il suo valore); `groupBadge: { label, variant? }`
 // su un'opzione mette un Badge a destra nell'header del suo gruppo (es. Abbonamento / A consumo).
+// CR-175: `name` = il nome di models.dev, uguale su ogni provider ("Claude Opus 4.5" per claude-opus-4-5 di OpenCode,
+// anthropic/claude-opus-4.5 di OpenRouter, un id datato); assente se models.dev non lo conosce. `resolvedModel` = l'id
+// di un alias (opus → claude-opus-4-5), `name` è quello dell'id. describeAIModel(m) → { label: name ?? model, detail? }
+// (detail = id o alias, mostrato piccolo e cercato: ChatbotModelOption.detail). withModelsDevNames(providerId, models)
+// dà i nomi ai descriptor costruiti dall'app. Il valore salvato resta provider/model.
 
 // Provider adapter restituito da useAIProvider()
 const text  = await provider.fetch("Scrivi un titolo per: {keyword}", { keyword: "React" })

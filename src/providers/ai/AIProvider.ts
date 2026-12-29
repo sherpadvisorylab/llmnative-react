@@ -26,6 +26,16 @@ export interface AIModelDescriptor {
     provider: string;
     model: string;
     label: string;
+    /**
+     * CR-175: the name to show, the one models.dev gives the model ("Claude Opus 4.5"), the same on every
+     * provider. Absent when models.dev does not know the model: show `model`.
+     */
+    name?: string;
+    /**
+     * CR-175: the id `model` stands for, when `model` is an alias that moves by itself to new versions
+     * (Claude Code on a runner: `opus` → `claude-opus-4-5`). `name` is the one of this id.
+     */
+    resolvedModel?: string;
     /** Display name of the provider (e.g. 'OpenRouter'), for grouping models by provider. */
     providerLabel?: string;
     deprecated?: boolean;
@@ -39,6 +49,17 @@ export interface AIModelDescriptor {
 
 export const isFreeAIModel = (model: Pick<AIModelDescriptor, 'pricing'>): boolean =>
     model.pricing !== undefined && model.pricing.input === 0 && model.pricing.output === 0;
+
+/**
+ * CR-175: how a picker names a model: the name of models.dev ("Claude Opus 4.5") with what the provider
+ * calls it as the detail (`claude-opus-4-5`, or the alias `opus`); without a name, the id (an alias with
+ * the id it stands for as the detail); `detail` absent when it would repeat the label.
+ */
+export const describeAIModel = (model: Pick<AIModelDescriptor, 'model' | 'name' | 'resolvedModel'>): { label: string; detail?: string } => {
+    const label = model.name?.trim() || model.model;
+    const detail = label !== model.model ? model.model : model.resolvedModel && model.resolvedModel !== model.model ? model.resolvedModel : undefined;
+    return detail ? { label, detail } : { label };
+};
 
 export interface AIProviderCapabilities {
     models: AIModelDescriptor[];

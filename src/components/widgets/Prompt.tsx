@@ -2,7 +2,7 @@
 import { useTheme } from "../../Theme";
 import { useI18n, interpolate } from "../../I18n";
 import { Prompt as PromptConf, PromptVariables, PROMPT_CLEANUP, PROMPT_NO_REFERENCE } from '../../conf/Prompt';
-import { type AIProviderCapabilities, type AIProviderAdapter, type AIRequestOptions, type AIAttachment, parseAIModelRef } from '../../providers/ai/AIProvider';
+import { type AIProviderCapabilities, type AIProviderAdapter, type AIRequestOptions, type AIAttachment, parseAIModelRef, describeAIModel } from '../../providers/ai/AIProvider';
 import { useAIProvider, useAIProviderRegistry } from '../../providers/ai/AIProviderContext';
 import { getAIModelCatalog } from '../../providers/ai/shared';
 import { RecordProps } from '../../providers/data/DataProvider';
@@ -186,7 +186,7 @@ function usePromptCapabilities() {
 
             const modelOptions = catalog.models
                 .map((model) => ({
-                    label: model.model,
+                    ...describeAIModel(model),
                     value: model.id,
                     pricing: model.pricing ?? null,
                     group: model.providerLabel ?? model.provider,

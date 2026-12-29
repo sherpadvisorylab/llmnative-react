@@ -59,6 +59,9 @@ export interface ChatbotSubmitPayload {
 export interface ChatbotModelOption {
     label: string;
     value: string;
+    /** CR-175: shown small next to the label and searched too: what the provider calls the model when the
+     * label is its name (`describeAIModel`), e.g. `claude-opus-4-5` or the alias `opus`. */
+    detail?: string;
     /** Input/output price per 1M tokens, shown next to the label; a free model (both 0) gets
      * a highlighted row. `null` = price looked up but not found (flagged in the row);
      * omitted = the consumer has no pricing at all, nothing is shown. */
@@ -165,6 +168,7 @@ const chatbotGhostIcon = 'h-7 w-7 cursor-pointer rounded-md text-muted-foregroun
 const chatbotModelItem = 'gap-3';
 const chatbotModelItemFree = 'gap-3 bg-success/10 hover:bg-success/20 focus:bg-success/20';
 const chatbotModelPrice = 'ml-auto shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground';
+const chatbotModelDetail = 'ml-1.5 text-xs text-muted-foreground';
 const chatbotModelPriceMissing = 'ml-auto shrink-0 whitespace-nowrap text-xs italic text-warning';
 const chatbotModelTrigger = 'h-7 max-w-[140px] rounded-md px-2 text-xs gap-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground truncate';
 const chatbotHeaderClass = 'flex min-w-0 items-center gap-2 border-b border-input bg-muted/40 px-3 py-1.5 text-xs text-foreground';
@@ -244,7 +248,7 @@ export function Chatbot({
         const needle = normalizeSearch(query.trim());
         const all = modelsRef.current;
         if (!needle) return all;
-        return all.filter((opt) => [opt.label, opt.value, opt.group ?? ''].some((text) => normalizeSearch(text).includes(needle)));
+        return all.filter((opt) => [opt.label, opt.value, opt.detail ?? '', opt.group ?? ''].some((text) => normalizeSearch(text).includes(needle)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [modelsKey]);
 
@@ -596,7 +600,10 @@ export function Chatbot({
                             onSelect={(opt) => { onModelChange?.(opt.value); }}
                             renderItem={(opt) => (
                                 <>
-                                    <span className="min-w-0">{opt.label}</span>
+                                    <span className="min-w-0">
+                                        {opt.label}
+                                        {opt.detail && <span className={chatbotModelDetail}>{opt.detail}</span>}
+                                    </span>
                                     {opt.pricing ? (
                                         <span className={chatbotModelPrice} title={dict.modelPricing}>
                                             ${formatModelPrice(opt.pricing.input)} / ${formatModelPrice(opt.pricing.output)}

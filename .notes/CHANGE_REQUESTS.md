@@ -160,6 +160,46 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-175 — Il menu dei modelli mostra il nome di models.dev, uguale per ogni provider
+
+**Stato:** 🔄 in progress
+**Issue:** [#162](https://github.com/sherpadvisorylab/llmnative-react/issues/162)
+**Priorità:** Media
+**Dipende da:** CR-103, CR-119
+
+### Motivazione
+
+Il menu dei modelli mostra l'id tecnico del provider (`Prompt.tsx`: `label: model.model`), che cambia da provider a
+provider per lo stesso modello, e per gli abbonamenti (Claude Code sul runner: `opus`) non dice la versione. models.dev,
+già letto per prezzi (CR-119) e identità (CR-103), dà a ogni modello un nome leggibile uguale su ogni provider.
+
+### Scope
+
+1. `AIModelDescriptor` riceve il nome di models.dev (`ModelIdentity.name`) dal catalogo già caricato.
+2. Il menu mostra quel nome; l'id resta cercabile e visibile in piccolo; un modello sconosciuto mostra l'id.
+3. `resolvedModel` su un descriptor (alias → id, es. `opus` → `claude-opus-5-5`): il menu mostra il nome dell'id e
+   l'alias. La versione degli alias di Claude Code la dice il runner (llmnative-runner#45).
+4. Il valore salvato non cambia (provider + id).
+5. Helper pubblico per le app che costruiscono i loro descriptor (Agentico, modelli del runner).
+
+### Criteri di accettazione
+
+1. **AC1:** Un modello noto a models.dev compare col suo nome (`claude-opus-5-5` → "Claude Opus 5.5").
+2. **AC2:** Lo stesso modello su due provider ha lo stesso nome.
+3. **AC3:** Un modello sconosciuto compare col suo id; l'id è cercabile.
+4. **AC4:** Un descriptor con `resolvedModel` mostra il nome dell'id e l'alias.
+5. **AC5:** Il valore salvato non cambia; senza models.dev il menu funziona con gli id.
+
+### Checklist
+
+- [x] Nome di models.dev nei descriptor, helper pubblico (`withModelsDevNames`, `describeAIModel`)
+- [x] Menu: nome, id in piccolo e cercabile (`ChatbotModelOption.detail`), `resolvedModel`
+- [x] Test
+- [x] CHANGELOG, `llms-full.txt`, `docs/providers/ai.md`
+- [ ] Release
+
+---
+
 ## CR-174 — OpenCode: solo i modelli di chat del listino
 
 **Stato:** ✅ done (3.34.1)

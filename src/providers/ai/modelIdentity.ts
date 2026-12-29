@@ -3,7 +3,7 @@
 // `deepseek/deepseek-v4.1-flash` on OpenRouter, `deepseek-flash` on DeepSeek and
 // `@cf/deepseek-ai/deepseek-v4.1-flash-1017` on Cloudflare. Pure module: no React, no browser API.
 
-import { MODELS_DEV_URL } from './modelsDevPricing';
+import { MODELS_DEV_URL } from './modelsDev';
 
 /** Words that name a variant of a model, not another model. */
 const VARIANT_WORDS = new Set(['free', 'latest']);

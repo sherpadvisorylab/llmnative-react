@@ -178,6 +178,31 @@ describe('Chatbot', () => {
         expect(onModelChange).toHaveBeenCalledWith('vertex/gemini-flash');
     });
 
+    it('shows the name of a model with what the provider calls it, and finds it by either (CR-175)', async () => {
+        const onModelChange = vi.fn();
+        renderWithProviders(
+            <ControlledChatbot
+                onSubmit={vi.fn()}
+                models={[
+                    { label: 'Claude Opus 4.5', detail: 'opus', value: 'claude-code/opus', group: 'Claude Code' },
+                    { label: 'DeepSeek V4.1 Flash', detail: 'deepseek-v4.1-flash', value: 'opencode/deepseek-v4.1-flash', group: 'OpenCode' },
+                    { label: 'custom-model', value: 'openai-compatible/custom-model', group: 'Custom' },
+                ]}
+                onModelChange={onModelChange}
+                modelPlaceholder="Choose a model"
+            />
+        );
+        fireEvent.click(screen.getByText('Choose a model'));
+        await waitFor(() => expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Claude Opus 4.5opus', 'DeepSeek V4.1 Flashdeepseek-v4.1-flash', 'custom-model']));
+        const search = await screen.findByPlaceholderText(/Search|Cerca/);
+        fireEvent.change(search, { target: { value: 'opus' } });
+        await waitFor(() => expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Claude Opus 4.5opus']));
+        fireEvent.change(search, { target: { value: 'v4.1-flash' } });
+        await waitFor(() => expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['DeepSeek V4.1 Flashdeepseek-v4.1-flash']));
+        fireEvent.click(screen.getAllByRole('menuitem')[0]);
+        expect(onModelChange).toHaveBeenCalledWith('opencode/deepseek-v4.1-flash');
+    });
+
     it('shows per-1M input/output prices, highlights free models and flags missing prices', async () => {
         renderWithProviders(
             <ControlledChatbot

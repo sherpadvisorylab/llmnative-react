@@ -30,6 +30,7 @@ vi.mock('../../../src/conf/Prompt', () => ({
 
 import { parseTextResponse, createBrowserTransportError, MODEL_CACHE_PREFIX } from '../../../src/providers/ai/shared';
 import { createAIProvider } from '../../../src/providers/ai';
+import { resetModelsDevPricingForTests } from '../../../src/providers/ai/modelsDevPricing';
 import { ANTHROPIC_PROVIDER_DEFINITION } from '../../../src/providers/ai/anthropic';
 import { createOpenAICompatibleProviderDefinition } from '../../../src/providers/ai/openaiCompatible';
 import { GEMINI_PROVIDER_DEFINITION } from '../../../src/providers/ai/gemini';
@@ -589,6 +590,24 @@ describe('OPENCODE_PROVIDER_DEFINITION', () => {
         const capabilities = await createAIProvider(OPENCODE_PROVIDER_DEFINITION, 'key').getCapabilities();
         expect(MODEL_CACHE_PREFIX).toBe('ai.models.v4.');
         expect(capabilities.models.map((model) => model.model)).toEqual(['deepseek-v4.1-flash']);
+        localStorage.clear();
+    });
+
+    // CR-175: each model gets the name of models.dev; its id, and so what is saved, does not change.
+    it('names its models as models.dev does, keeping their ids', async () => {
+        localStorage.clear();
+        resetModelsDevPricingForTests();
+        const catalog = { opencode: { models: { 'deepseek-v4.1-flash': { name: 'DeepSeek V4.1 Flash', cost: { input: 0.12, output: 0.48 } } } } };
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => catalog }));
+        mockFetchJson().mockResolvedValueOnce({ data: [{ id: 'deepseek-v4.1-flash', type: 'chat' }, { id: 'kimi-k3', type: 'chat' }] });
+
+        const { models } = await createAIProvider(OPENCODE_PROVIDER_DEFINITION, 'key').getCapabilities();
+
+        expect(models.map(({ id, model, name }) => ({ id, model, name }))).toEqual([
+            { id: 'opencode/deepseek-v4.1-flash', model: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash' },
+            { id: 'opencode/kimi-k3', model: 'kimi-k3', name: undefined },
+        ]);
+        vi.unstubAllGlobals();
         localStorage.clear();
     });
 

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- CR-175 (#162): the name of a model is the one models.dev gives it, the same on every provider ("Claude Opus 4.5"
+  for `claude-opus-4-5` of OpenCode, `anthropic/claude-opus-4.5` of OpenRouter, a dated id). `AIModelDescriptor`
+  gets `name` (filled by every built-in provider, also on a list cached before) and `resolvedModel` (the id an alias
+  stands for, e.g. `opus` → `claude-opus-4-5`, named after that id). `describeAIModel(model)` gives what a picker
+  shows: the name as `label`, what the provider calls the model as `detail`. `withModelsDevNames(providerId, models)`
+  names the models an app builds itself (a provider models.dev does not list looks in the others).
+  `ChatbotModelOption.detail` is shown small next to the label and searched; `Prompt` fills it. The value saved does
+  not change (provider + id); without models.dev the picker shows the ids as before. The models.dev copy in the
+  browser (`ai.pricing.modelsdev`) now carries the names too: a copy without them is read again.
+
 ## [3.34.2] - 2026-12-28
 
 ### Fixed
