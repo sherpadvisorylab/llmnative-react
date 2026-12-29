@@ -23,7 +23,7 @@ import type {
     AIRequestOptions,
 } from './AIProvider';
 import { AIOutputError, formatAIModelRef } from './AIProvider';
-import { withModelsDevPricing } from './modelsDevPricing';
+import { withModelsDevNames, withModelsDevPricing } from './modelsDevPricing';
 
 export type BuiltInAIProviderId = 'openai' | 'openrouter' | 'opencode' | 'opencode-go' | 'openai-compatible' | 'deepseek' | 'gemini' | 'anthropic' | 'mistral' | 'glm' | 'cloudflare' | 'groq' | 'vertex';
 
@@ -340,13 +340,13 @@ export class RuntimeAIProvider implements AIProviderAdapter {
         if (cached) {
             return {
                 ...this.providerCapabilities,
-                // Lists cached before providerLabel (or the data region, CR-132) existed still read right.
-                models: cached.map((model) => ({
+                // Lists cached before providerLabel (or the data region, CR-132, or the names, CR-175) existed still read right.
+                models: await withModelsDevNames(this.definition.pricingProvider ?? this.id, cached.map((model) => ({
                     ...model,
                     providerLabel: model.providerLabel ?? this.label,
                     dataRegion: model.dataRegion ?? this.definition.dataRegion ?? 'unknown',
                     structuredOutput: model.structuredOutput ?? this.definition.structuredOutput ?? 'prompted',
-                })),
+                }))),
             };
         }
 
@@ -362,6 +362,7 @@ export class RuntimeAIProvider implements AIProviderAdapter {
         }
 
         items = await withModelsDevPricing(this.definition.pricingProvider ?? this.id, items);
+        items = await withModelsDevNames(this.definition.pricingProvider ?? this.id, items);
         setCachedModels(cacheKey, items);
 
         return {

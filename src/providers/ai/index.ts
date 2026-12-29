@@ -22,7 +22,8 @@ export type {
     AICompleteRequest, AICompleteResult, AIConversationTurn, AIToolDefinition, AIToolCall, AIToolResult,
     AIStructuredOutput, AIStructuredOutputMode, AIUsage, AIDataRegion,
 } from './AIProvider';
-export { formatAIModelRef, parseAIModelRef, isFreeAIModel, AIOutputError } from './AIProvider';
+export { formatAIModelRef, parseAIModelRef, isFreeAIModel, describeAIModel, AIOutputError } from './AIProvider';
+export { withModelsDevNames } from './modelsDevPricing';
 export { validateJsonSchema, extractJson } from '../../libs/jsonSchema';
 export type { JsonSchema, JsonSchemaType } from '../../libs/jsonSchema';
 export type { DiscoveredAIModel, AICredential } from './shared';

@@ -167,6 +167,22 @@ A model whose price is found nowhere keeps `pricing` undefined and is **still li
 with a variable price (`-1`, e.g. `openrouter/auto`) count as not found.
 `isFreeAIModel(model)` is true when both prices are 0.
 
+### Model names (CR-175)
+
+Every model gets `name`, the name models.dev gives it: the same on every provider, without release date, host or
+variant (`claude-opus-4-5` of OpenCode, `anthropic/claude-opus-4.5` of OpenRouter and `claude-opus-4-5-20251101` of
+Anthropic are all "Claude Opus 4.5"). It comes from the same models.dev copy as the prices, which keeps the names of
+the built-in providers too. A model models.dev does not know has no `name`.
+
+`resolvedModel` says which id an alias stands for (Claude Code on a runner: `opus` → `claude-opus-4-5`); `name` is
+then the one of that id. `withModelsDevNames(providerId, models)` fills `name` on descriptors an app builds itself: a
+provider models.dev does not list is looked up among the others.
+
+`describeAIModel(model)` gives what a picker shows: `{ label: name, detail: model }` (`detail` is the alias for an
+alias), `{ label: model }` without a name. `ChatbotModelOption.detail` is shown small next to the label and is
+searched too; the `Prompt` picker fills it. The value of an option stays `provider/model`: what is saved does not
+change.
+
 Custom definitions can return prices from `discoverModels` as
 `{ model, pricing }` entries (type `DiscoveredAIModel`) next to plain ids.
 
