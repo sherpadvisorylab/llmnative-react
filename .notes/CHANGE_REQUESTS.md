@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-175 — Il menu dei modelli mostra il nome di models.dev, uguale per ogni provider
 
-**Stato:** 🔄 in progress
+**Stato:** ✅ done (3.35.0)
 **Issue:** [#162](https://github.com/sherpadvisorylab/llmnative-react/issues/162)
 **Priorità:** Media
 **Dipende da:** CR-103, CR-119
@@ -196,7 +196,7 @@ già letto per prezzi (CR-119) e identità (CR-103), dà a ogni modello un nome 
 - [x] Menu: nome, id in piccolo e cercabile (`ChatbotModelOption.detail`), `resolvedModel`
 - [x] Test
 - [x] CHANGELOG, `llms-full.txt`, `docs/providers/ai.md`
-- [ ] Release
+- [x] Release
 
 ---
 

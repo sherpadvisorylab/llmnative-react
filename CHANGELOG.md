@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.35.0] - 2026-12-29
+
 ### Added
 
 - CR-175 (#162): the name of a model is the one models.dev gives it, the same on every provider ("Claude Opus 4.5"
