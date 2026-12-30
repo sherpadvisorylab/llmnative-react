@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.37.0] - 2026-12-30
+
 ### Added
 
 - CR-177 (#166): the models read fresh when they are needed. Opening the model menu of `Prompt` / `Chatbot`

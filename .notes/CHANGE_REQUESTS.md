@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-177 — Il menu dei modelli rilegge dal provider quando si apre, il resto dalla copia
 
-**Stato:** 🚧 in progress
+**Stato:** ✅ done (3.37.0)
 **Issue:** [#166](https://github.com/sherpadvisorylab/llmnative-react/issues/166)
 **Priorità:** Media
 **Dipende da:** CR-176 · con llmnative-runner#55 e Agentico CR-103
@@ -189,7 +189,7 @@ modello salvato) può stare sulla copia.
 - [x] Riaprire entro un minuto non rilegge (test).
 - [x] Senza aprire il menu solo la copia (test).
 - [x] Docs `docs/providers/ai.md`, `llms-full.txt`; CHANGELOG.
-- [ ] Release.
+- [x] Release 3.37.0.
 
 ---
 
