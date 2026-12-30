@@ -1670,6 +1670,8 @@ const catalog   = getAIModelCatalog()       // modelli disponibili
 // onModelMenuOpen, Prompt lo usa) ogni provider è riletto e la copia aggiornata: il menu mostra subito la copia, poi
 // l'elenco nuovo; lettura fresca fallita → riga di errore, mai la copia. Un provider letto fresco nell'ultimo minuto
 // (AI_MODELS_FRESH_MS) non è riletto. Menu dell'app: getAIModelCatalog(registry, { fresh: true }).
+// CR-178: entro quel minuto torna la lettura fresca di prima com'era (anche il suo errore), mai la copia. I modelli di
+// ogni provider in ordine di nome (name di models.dev, altrimenti l'id), naturale: Claude Opus 5.5, 5.6, 10.
 
 // Provider adapter restituito da useAIProvider()
 const text  = await provider.fetch("Scrivi un titolo per: {keyword}", { keyword: "React" })

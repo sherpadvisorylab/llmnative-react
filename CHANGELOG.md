@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.38.0] - 2026-12-30
+
+### Changed
+
+- CR-178 (#168): `getAIModelCatalog` gives the models of each provider by their name (models.dev `name`, else the
+  id), in natural order, so the versions of a family stay next to each other (Claude Opus 5.5, 5.6) whatever order
+  the provider lists them in (OpenCode put its new models at the end of 119). Within the minute of CR-177 a fresh
+  read gives the fresh read of before as it was, its error too, never the copy of before.
+
 ## [3.37.0] - 2026-12-30
 
 ### Added
