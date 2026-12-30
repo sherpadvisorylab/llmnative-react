@@ -187,7 +187,14 @@ person opens the model menu of `Prompt` / `Chatbot` (`Chatbot.onModelMenuOpen`),
 copy updated: the menu shows the copy at once and the fresh list as soon as it comes; a fresh read that fails shows the
 error row of the provider (CR-176), never the copy. A provider read fresh in the last minute (`AI_MODELS_FRESH_MS`) is
 not read again. An app with its own menu asks the same with `getAIModelCatalog(registry, { fresh: true })`
-(`getAIModelCatalog(registry, true)` still reads everything again, with no minute).
+(`getAIModelCatalog(registry, true)` still reads everything again, with no minute). Within that minute the fresh read
+of before comes back as it was, its error too, never the copy (CR-178).
+
+### Order of the models (CR-178)
+
+`getAIModelCatalog` gives the models of each provider by their name (models.dev `name`, else the id), in natural order:
+the versions of a family stay next to each other (Claude Opus 5.5, Claude Opus 5.6, Claude Opus 10), whatever order
+the provider lists them in. The same order in `models`, `modelsByProvider` and `capabilitiesByProvider`.
 
 ### Model names (CR-175)
 

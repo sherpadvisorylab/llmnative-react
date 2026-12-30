@@ -160,6 +160,35 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-178 — I modelli in ordine di nome nel menu; la lettura fresca dell'ultimo minuto com'era
+
+**Stato:** ✅ done (3.38.0)
+**Issue:** [#168](https://github.com/sherpadvisorylab/llmnative-react/issues/168)
+**Priorità:** Media
+**Dipende da:** CR-177 · con Agentico CR-104
+
+### Motivazione
+
+I modelli di un provider arrivavano nell'ordine del provider: con OpenCode (119 modelli) Opus 5.6 e Sonnet 5.6 erano
+alle posizioni 116 e 117, lontani da Opus 5.5, e sembrava che il menu non si aggiornasse. Inoltre, entro il minuto di
+CR-177, una lettura fresca restituiva la copia: dopo una lettura fallita la lista vecchia, e la riga d'errore spariva.
+
+### Scope
+
+1. `getAIModelCatalog`: i modelli di ogni provider per nome (`name`, altrimenti l'id), in ordine naturale
+   (`Intl.Collator` numeric), in `models`, `modelsByProvider` e `capabilitiesByProvider`.
+2. Entro `AI_MODELS_FRESH_MS` una lettura fresca restituisce l'ultima lettura fresca del provider com'era (modelli o
+   errore), senza chiamarlo e mai la copia.
+
+### Criteri di accettazione
+
+- [x] Ordine per nome, naturale, in ogni vista del catalogo (test `AIModelsFresh.test.ts`).
+- [x] Lettura fresca fallita, riaperta entro un minuto: ancora l'errore, provider non richiamato (test).
+- [x] Docs `docs/providers/ai.md`, `llms-full.txt`; CHANGELOG.
+- [x] Release 3.38.0.
+
+---
+
 ## CR-177 — Il menu dei modelli rilegge dal provider quando si apre, il resto dalla copia
 
 **Stato:** ✅ done (3.37.0)

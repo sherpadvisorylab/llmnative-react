@@ -251,7 +251,13 @@ const errorDetail = (error: unknown): string => {
 
 /** CR-177: a read asked fresh takes one of the last minute as fresh: reopening a menu is not a call to the provider. */
 export const AI_MODELS_FRESH_MS = 60 * 1000;
-const freshReadAt = new WeakMap<AIProviderAdapter, number>();
+// CR-178: the last fresh read of each provider, given again as it was within the minute (its error too), never the copy.
+const lastFresh = new WeakMap<AIProviderAdapter, { at: number; capabilities: AIProviderCapabilities }>();
+
+/** CR-178: the models of a provider by their name, in natural order: the versions of a family next to each other. */
+const modelOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const byName = (models: AIModelDescriptor[]): AIModelDescriptor[] =>
+    [...models].sort((a, b) => modelOrder.compare(a.name ?? a.model, b.name ?? b.model) || modelOrder.compare(a.model, b.model));
 
 /**
  * The models of the providers of a registry. `forceRefresh` (or `{ fresh: true }`, CR-177: a menu opened to pick a
@@ -264,13 +270,14 @@ export const getAIModelCatalog = async (
 ): Promise<AIModelCatalog> => {
     const fresh = typeof options === 'boolean' ? options : Boolean(options.fresh);
     const throttled = typeof options !== 'boolean';
-    const refreshOf = (provider: AIProviderAdapter): boolean => {
-        if (!fresh) return false;
-        if (!throttled) return true;
-        const at = freshReadAt.get(provider);
-        if (at !== undefined && Date.now() - at < AI_MODELS_FRESH_MS) return false;
-        freshReadAt.set(provider, Date.now());
-        return true;
+    const capabilitiesOf = async (provider: AIProviderAdapter): Promise<AIProviderCapabilities> => {
+        if (!fresh) return provider.getCapabilities(false);
+        const last = throttled ? lastFresh.get(provider) : undefined;
+        if (last && Date.now() - last.at < AI_MODELS_FRESH_MS) return last.capabilities;
+        const at = Date.now();
+        const capabilities = await provider.getCapabilities(true);
+        lastFresh.set(provider, { at, capabilities });
+        return capabilities;
     };
     // BUG FISSATO: un `Promise.all` senza isolamento per-provider faceva sì che il fallimento
     // di UN SOLO provider (`getCapabilities()` rigettato per un errore imprevisto e non protetto
@@ -283,7 +290,8 @@ export const getAIModelCatalog = async (
     const entries = await Promise.all(
         Object.entries(registry).map(async ([providerId, provider]) => {
             try {
-                return [providerId, await provider.getCapabilities(refreshOf(provider))] as [string, AIProviderCapabilities];
+                const capabilities = await capabilitiesOf(provider);
+                return [providerId, { ...capabilities, models: byName(capabilities.models ?? []) }] as [string, AIProviderCapabilities];
             } catch (error) {
                 console.warn(`getAIModelCatalog: provider "${providerId}" getCapabilities() failed`, error);
                 return [providerId, { models: [], modelsError: { code: 'models-unavailable', detail: errorDetail(error) } }] as [string, AIProviderCapabilities];
