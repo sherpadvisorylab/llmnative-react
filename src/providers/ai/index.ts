@@ -30,7 +30,7 @@ export type { DiscoveredAIModel, AICredential } from './shared';
 export { isModelInRegion } from './connections';
 export type { AIConnectionStore, AIConnectionsSnapshot, AIConnectionResult, AIConnectionAccount, AIProviderConnectionView, AIConnectionExhausted, AIConnector, AIRegionRule } from './connections';
 export type { AIModelCatalog, AIProviderDefinition } from './shared';
-export { getAIModelCatalog } from './shared';
+export { getAIModelCatalog, AI_MODELS_FRESH_MS } from './shared';
 export { CLOUDFLARE_PROVIDER_DESCRIPTOR, createCloudflareProviderDefinition } from './cloudflare';
 export { createOpenAICompatibleProviderDefinition } from './openaiCompatible';
 export { createVertexProviderDefinition, vertexHost, vertexDataRegion, isVertexClaudeModel, VertexAIError, VERTEX_CREDENTIAL_FIELDS } from './vertex';

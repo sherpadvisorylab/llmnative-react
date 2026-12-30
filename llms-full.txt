@@ -1666,6 +1666,10 @@ const catalog   = getAIModelCatalog()       // modelli disponibili
 // "Models not read from the provider" con badge di errore (ChatbotModelOption.unavailable: mai scelta).
 // complete() senza model e senza defaultModel configurato dall'app → AINoModelError (code 'no-model').
 // openAICompatible.fallbackModels resta la lista dell'app, usata solo se l'endpoint non elenca i modelli.
+// CR-177: la copia nel browser (24h) all'apertura della pagina; quando si apre il menu dei modelli (Chatbot
+// onModelMenuOpen, Prompt lo usa) ogni provider è riletto e la copia aggiornata: il menu mostra subito la copia, poi
+// l'elenco nuovo; lettura fresca fallita → riga di errore, mai la copia. Un provider letto fresco nell'ultimo minuto
+// (AI_MODELS_FRESH_MS) non è riletto. Menu dell'app: getAIModelCatalog(registry, { fresh: true }).
 
 // Provider adapter restituito da useAIProvider()
 const text  = await provider.fetch("Scrivi un titolo per: {keyword}", { keyword: "React" })

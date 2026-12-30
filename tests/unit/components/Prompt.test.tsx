@@ -313,6 +313,32 @@ describe('Prompt', () => {
         }
     });
 
+    it('reads the models fresh when the menu of the models opens, the copy before (CR-177)', async () => {
+        const reads: boolean[] = [];
+        const provider: AIProviderAdapter = {
+            id: 'live',
+            label: 'Live',
+            isConfigured: () => true,
+            getCapabilities: async (fresh = false) => {
+                reads.push(Boolean(fresh));
+                return { models: [{ id: 'live/old-model-x', provider: 'live', model: 'old-model-x', label: 'old-model-x' }, ...(fresh ? [{ id: 'live/new-model-y', provider: 'live', model: 'new-model-y', label: 'new-model-y' }] : [])] };
+            },
+            complete: async () => null,
+            validateApiKey: async () => ({ valid: true }),
+        };
+        renderWithProviders(
+            <AIProvider registry={{ live: provider }} defaultKey="live">
+                <Form aspect="empty" defaultValues={{ summary: { value: '', prompt: { enabled: 'on', value: 'Hi' } } }}>
+                    <Prompt name="summary" label="Summary" mode={PromptMode.RUN} minHeight={120} defaultValue={{ value: 'Hi', enabled: true }} />
+                </Form>
+            </AIProvider>
+        );
+        await waitFor(() => expect(reads).toEqual([false]));
+        fireEvent.click(screen.getAllByText('Default')[0]!);
+        expect(await screen.findByText('new-model-y')).toBeInTheDocument();
+        expect(reads).toEqual([false, true]);
+    });
+
     it('opens slash commands from the textarea and applies the highlighted command with Enter', async () => {
         renderWithProviders(
             <Form

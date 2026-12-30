@@ -113,6 +113,17 @@ describe('Chatbot', () => {
         expect(onSubmit.mock.calls[0][0]).toMatchObject({ model: 'anthropic/claude-sonnet-4-0' });
     });
 
+    it('says when the menu of the models opens (CR-177)', async () => {
+        const onModelMenuOpen = vi.fn();
+        renderWithProviders(
+            <ControlledChatbot onSubmit={vi.fn()} value="hi" models={[{ label: 'GPT-4o', value: 'openai/gpt-4o' }]} selectedModel="openai/gpt-4o" onModelMenuOpen={onModelMenuOpen} />
+        );
+        expect(onModelMenuOpen).not.toHaveBeenCalled();
+        fireEvent.click(screen.getAllByText('GPT-4o')[0]);
+        await screen.findAllByRole('option').catch(() => undefined);
+        expect(onModelMenuOpen).toHaveBeenCalledTimes(1);
+    });
+
     it('a provider whose models were not read says so in its group, a row that cannot be picked (CR-176)', async () => {
         const onModelChange = vi.fn();
         renderWithProviders(
