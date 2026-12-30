@@ -113,6 +113,26 @@ describe('Chatbot', () => {
         expect(onSubmit.mock.calls[0][0]).toMatchObject({ model: 'anthropic/claude-sonnet-4-0' });
     });
 
+    it('a provider whose models were not read says so in its group, a row that cannot be picked (CR-176)', async () => {
+        const onModelChange = vi.fn();
+        renderWithProviders(
+            <ControlledChatbot
+                onSubmit={vi.fn()}
+                value="hi"
+                models={[
+                    { label: 'GPT-4o', value: 'openai/gpt-4o', group: 'OpenAI' },
+                    { label: 'Models not read from the provider', value: '__unavailable:anthropic', group: 'Anthropic', groupBadge: { label: 'Error', variant: 'danger' }, unavailable: true },
+                ]}
+                selectedModel="openai/gpt-4o"
+                onModelChange={onModelChange}
+            />
+        );
+        fireEvent.click(screen.getAllByText('GPT-4o')[0]);
+        expect(await screen.findByText('Error')).toBeTruthy();
+        fireEvent.click(await screen.findByText('Models not read from the provider'));
+        expect(onModelChange).not.toHaveBeenCalled();
+    });
+
     it('puts the model picker of the app in place of its own menu, and still submits the model picked (CR-169)', () => {
         const onSubmit = vi.fn();
         renderWithProviders(

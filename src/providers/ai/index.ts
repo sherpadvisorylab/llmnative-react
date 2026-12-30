@@ -18,11 +18,11 @@ import { serverCredential } from './serverCredentials';
 import { createVertexProviderDefinition, VERTEX_CREDENTIAL_FIELDS } from './vertex';
 
 export type {
-    AIProviderAdapter, AIKeyValidationResult, AIModelDescriptor, AIModelPricing, AIProviderCapabilities, AIRequestOptions, AIReasoningLevel, AIAttachment,
+    AIProviderAdapter, AIKeyValidationResult, AIModelDescriptor, AIModelPricing, AIProviderCapabilities, AIModelsError, AIRequestOptions, AIReasoningLevel, AIAttachment,
     AICompleteRequest, AICompleteResult, AIConversationTurn, AIToolDefinition, AIToolCall, AIToolResult,
     AIStructuredOutput, AIStructuredOutputMode, AIUsage, AIDataRegion,
 } from './AIProvider';
-export { formatAIModelRef, parseAIModelRef, isFreeAIModel, describeAIModel, AIOutputError } from './AIProvider';
+export { formatAIModelRef, parseAIModelRef, isFreeAIModel, describeAIModel, AIOutputError, AINoModelError } from './AIProvider';
 export { withModelsDevNames } from './modelsDevPricing';
 export { validateJsonSchema, extractJson } from '../../libs/jsonSchema';
 export type { JsonSchema, JsonSchemaType } from '../../libs/jsonSchema';
@@ -135,8 +135,8 @@ const getDynamicAIProviderDefinitions = (aiConfig?: AIConfig): AIProviderDefinit
             description: 'Any OpenAI-compatible endpoint (self-hosted or third-party).',
             configKey: 'openAICompatible',
             requiredConfigKeys: ['ai.openAICompatible.apiKey', 'ai.openAICompatible.baseUrl'],
-            defaultModel: aiConfig?.openAICompatible?.defaultModel?.trim() || 'default',
-            fallbackModels: aiConfig?.openAICompatible?.fallbackModels?.filter(Boolean) || ['default'],
+            ...(aiConfig?.openAICompatible?.defaultModel?.trim() ? { defaultModel: aiConfig.openAICompatible.defaultModel.trim() } : {}),
+            ...(aiConfig?.openAICompatible?.fallbackModels?.filter(Boolean).length ? { configuredModels: aiConfig.openAICompatible.fallbackModels.filter(Boolean) } : {}),
             baseUrl,
             modelsUrl: aiConfig?.openAICompatible?.modelsUrl?.trim() || undefined,
             chatCompletionsUrl: aiConfig?.openAICompatible?.chatCompletionsUrl?.trim() || undefined,

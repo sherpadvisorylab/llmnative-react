@@ -24,8 +24,6 @@ export const OPENROUTER_PROVIDER_DEFINITION = createOpenAICompatibleProviderDefi
     label: 'OpenRouter',
     description: 'Unified access to many model providers through one API.',
     configKey: 'openRouterApiKey',
-    defaultModel: 'openai/gpt-4',
-    fallbackModels: ['openai/gpt-4', 'openai/gpt-5-nano', 'anthropic/claude-3.7-sonnet'],
     baseUrl: 'https://openrouter.ai/api/v1',
     // OpenRouter maps `reasoning.effort` to each model itself (CR-122).
     reasoningStyle: 'openrouter',

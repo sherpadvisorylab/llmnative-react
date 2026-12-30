@@ -152,8 +152,8 @@ export function createVertexProviderDefinition({ projectId, location, defaultMod
         description: 'Gemini and Claude on Google Cloud, in the location you pick (eu keeps the data in the EU).',
         configKey: 'vertex',
         requiredConfigKeys: ['ai.vertex.projectId', 'ai.vertex.location'],
-        defaultModel: defaultModel ?? 'gemini-3.5-flash',
-        fallbackModels: [defaultModel ?? 'gemini-3.5-flash'],
+        // CR-176: a default only as the app configured it; the models from Vertex, never a list of the code.
+        ...(defaultModel ? { defaultModel } : {}),
         dashboardUrl: 'https://console.cloud.google.com/vertex-ai',
         credentialsHint: 'Google Cloud → IAM → a service account with the role Vertex AI User → Keys → JSON. On Google Cloud itself the identity of the server is enough.',
         credentialFields: VERTEX_CREDENTIAL_FIELDS,

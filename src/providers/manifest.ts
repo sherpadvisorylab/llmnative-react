@@ -124,7 +124,7 @@ export const MOCK_MANIFEST: DriverManifest<MockProviderConfig> = {
 // empty apiKey whenever `providers.ai` is passed at all (which every consumer app does by
 // default), regardless of whether any provider is genuinely configured. Consumers reading
 // useAIProviderRegistry() then see a non-empty registry — and some providers (OpenRouter's
-// /models endpoint is public) or fallbackModels lists return real-looking model catalogs —
+// /models endpoint is public) return real-looking model catalogs —
 // for providers that have no usable API key at all. Matches the guard pattern already used
 // by googleServiceAccount above.
 const toAIDriver = (def: typeof OPENAI_PROVIDER_DEFINITION, configKey: keyof AIConfig): DriverDescriptor<AIConfig> => ({

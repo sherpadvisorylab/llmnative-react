@@ -11,19 +11,7 @@ import { toOpenAITool, toOpenAIMessages, parseOpenAIResponse } from './openaiCom
 const OPENCODE_MODELS_URL = 'https://opencode.ai/zen/v1/models';
 const OPENCODE_CHAT_URL = 'https://opencode.ai/zen/v1/chat/completions';
 
-const OPENCODE_DEFAULT_MODEL = 'deepseek-v4.1-flash';
 
-/** Ids present in the live `/zen/v1/models` listing on 2026-09-24, free-tier ones excluded. */
-const OPENCODE_FALLBACK_MODELS = [
-    OPENCODE_DEFAULT_MODEL,
-    'deepseek-v4-pro',
-    'glm-5.3',
-    'glm-5.3-flash',
-    'grok-build-0.1',
-    'kimi-k3',
-    'minimax-m3',
-    'qwen3.8-flash',
-];
 
 /** Zen's free tier answers every API call with "OpenCode's free tier can only be used from
  * within OpenCode" (verified live 2026-09-24 on all of them), so offering these models in a
@@ -63,8 +51,6 @@ export const OPENCODE_PROVIDER_DEFINITION: AIProviderDefinition = {
     label: 'OpenCode',
     description: 'OpenCode Zen — a curated set of coding-focused models.',
     configKey: 'openCodeApiKey',
-    defaultModel: OPENCODE_DEFAULT_MODEL,
-    fallbackModels: OPENCODE_FALLBACK_MODELS,
     dashboardUrl: 'https://opencode.ai',
     credentialsHint: 'OpenCode Zen dashboard → API Keys → Create Key.',
     credentialFields: [{ key: 'apiKey', label: 'API Key', type: 'password' }],

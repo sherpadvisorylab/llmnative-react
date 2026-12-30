@@ -209,7 +209,7 @@ interface AIConfig {
   cloudflare?: {               // Cloudflare Workers AI — needs both apiToken and accountId
     apiToken?: string;
     accountId?: string;
-    defaultModel?: string;     // default: '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+    defaultModel?: string;     // CR-176: none by default (an answer names its model)
     includePaidModels?: boolean; // keep Workers Paid-only models in discovery (default: false)
   };
   openAICompatible?: {
@@ -219,7 +219,7 @@ interface AIConfig {
     chatCompletionsUrl?: string;
     defaultModel?: string;
     label?: string;
-    fallbackModels?: string[];
+    fallbackModels?: string[]; // only for an endpoint that does not list its models; used when the listing fails
   };
 }
 ```

@@ -34,7 +34,7 @@ import { resetModelsDevPricingForTests } from '../../../src/providers/ai/modelsD
 import { ANTHROPIC_PROVIDER_DEFINITION } from '../../../src/providers/ai/anthropic';
 import { createOpenAICompatibleProviderDefinition } from '../../../src/providers/ai/openaiCompatible';
 import { GEMINI_PROVIDER_DEFINITION } from '../../../src/providers/ai/gemini';
-import { OPENCODE_PROVIDER_DEFINITION, isOpenCodeFreeTierModel, openCodeChatModels } from '../../../src/providers/ai/opencode';
+import { OPENCODE_PROVIDER_DEFINITION, openCodeChatModels } from '../../../src/providers/ai/opencode';
 import { OPENCODE_GO_PROVIDER_DEFINITION } from '../../../src/providers/ai/opencodeGo';
 import * as fetchLib from '../../../src/libs/fetch';
 import * as proxy from '../../../src/providers/proxy';
@@ -90,7 +90,8 @@ describe('ANTHROPIC_PROVIDER_DEFINITION', () => {
     it('has the correct id, label, and defaultModel', () => {
         expect(ANTHROPIC_PROVIDER_DEFINITION.id).toBe('anthropic');
         expect(ANTHROPIC_PROVIDER_DEFINITION.label).toBe('Anthropic');
-        expect(ANTHROPIC_PROVIDER_DEFINITION.defaultModel).toBe('claude-sonnet-4-0');
+        // CR-176: no model of the framework.
+        expect(ANTHROPIC_PROVIDER_DEFINITION.defaultModel).toBeUndefined();
     });
 
     describe('discoverModels()', () => {
@@ -413,7 +414,7 @@ describe('createOpenAICompatibleProviderDefinition()', () => {
 describe('GEMINI_PROVIDER_DEFINITION', () => {
     it('has the correct id and defaultModel', () => {
         expect(GEMINI_PROVIDER_DEFINITION.id).toBe('gemini');
-        expect(GEMINI_PROVIDER_DEFINITION.defaultModel).toBe('gemini-2.5-pro');
+        expect(GEMINI_PROVIDER_DEFINITION.defaultModel).toBeUndefined();
     });
 
     describe('discoverModels()', () => {
@@ -517,8 +518,9 @@ describe('OPENCODE_GO_PROVIDER_DEFINITION', () => {
     it('is the subscription of OpenCode, with its own key', () => {
         expect(OPENCODE_GO_PROVIDER_DEFINITION.id).toBe('opencode-go');
         expect(OPENCODE_GO_PROVIDER_DEFINITION.configKey).toBe('openCodeGoApiKey');
-        expect(OPENCODE_GO_PROVIDER_DEFINITION.fallbackModels).toContain(OPENCODE_GO_PROVIDER_DEFINITION.defaultModel);
-        expect(OPENCODE_GO_PROVIDER_DEFINITION.fallbackModels.some(isOpenCodeFreeTierModel)).toBe(false);
+        // CR-176: its models only from its listing.
+        expect(OPENCODE_GO_PROVIDER_DEFINITION.fallbackModels).toBeUndefined();
+        expect(OPENCODE_GO_PROVIDER_DEFINITION.defaultModel).toBeUndefined();
     });
 
     it('lists the models of Go, without the free ones', async () => {
@@ -557,7 +559,7 @@ describe('OPENCODE_GO_PROVIDER_DEFINITION', () => {
 describe('OPENCODE_PROVIDER_DEFINITION', () => {
     it('has the correct id and defaultModel', () => {
         expect(OPENCODE_PROVIDER_DEFINITION.id).toBe('opencode');
-        expect(OPENCODE_PROVIDER_DEFINITION.defaultModel).toBe('deepseek-v4.1-flash');
+        expect(OPENCODE_PROVIDER_DEFINITION.defaultModel).toBeUndefined();
     });
 
     it('never offers free-tier models (Zen rejects them outside the OpenCode app)', async () => {
@@ -566,7 +568,6 @@ describe('OPENCODE_PROVIDER_DEFINITION', () => {
         ] });
 
         expect(await OPENCODE_PROVIDER_DEFINITION.discoverModels('key')).toEqual(['deepseek-v4.1-flash', 'kimi-k3']);
-        expect(OPENCODE_PROVIDER_DEFINITION.fallbackModels.some(isOpenCodeFreeTierModel)).toBe(false);
     });
 
     // CR-174: the listing gives the type of each model; only the chat ones answer on Chat Completions.

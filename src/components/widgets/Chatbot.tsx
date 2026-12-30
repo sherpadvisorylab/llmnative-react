@@ -72,6 +72,8 @@ export interface ChatbotModelOption {
     /** A badge on the right of the header of its group (CR-121), e.g. how the group is paid; the
      * first option of a group that has one gives it. */
     groupBadge?: { label: string; variant?: BadgeType };
+    /** CR-176: a row that says why its group has no model (its provider did not give them): shown muted, never picked. */
+    unavailable?: boolean;
 }
 
 /** Consecutive-or-not options sharing a `group` end up in one section, keeping the order in
@@ -166,6 +168,7 @@ export interface ChatbotProps {
 
 const chatbotGhostIcon = 'h-7 w-7 cursor-pointer rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground';
 const chatbotModelItem = 'gap-3';
+const chatbotModelItemUnavailable = 'cursor-not-allowed text-muted-foreground opacity-70';
 const chatbotModelItemFree = 'gap-3 bg-success/10 hover:bg-success/20 focus:bg-success/20';
 const chatbotModelPrice = 'ml-auto shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground';
 const chatbotModelDetail = 'ml-1.5 text-xs text-muted-foreground';
@@ -595,9 +598,9 @@ export function Chatbot({
                                     </span>
                                 ) : group;
                             }}
-                            getItemClassName={(opt) => (isFreeModelOption(opt) ? chatbotModelItemFree : opt.pricing !== undefined ? chatbotModelItem : undefined)}
+                            getItemClassName={(opt) => (opt.unavailable ? chatbotModelItemUnavailable : isFreeModelOption(opt) ? chatbotModelItemFree : opt.pricing !== undefined ? chatbotModelItem : undefined)}
                             selectedId={selectedModel ?? null}
-                            onSelect={(opt) => { onModelChange?.(opt.value); }}
+                            onSelect={(opt) => { if (!opt.unavailable) onModelChange?.(opt.value); }}
                             renderItem={(opt) => (
                                 <>
                                     <span className="min-w-0">
