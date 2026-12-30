@@ -162,7 +162,7 @@ Richiesto dal consumer `llmnative-cms`.
 
 ## CR-176 — I modelli dei provider AI sempre letti dal provider, senza liste né riserve nel codice
 
-**Stato:** 🚧 in progress
+**Stato:** ✅ done (3.36.0)
 **Issue:** [#164](https://github.com/sherpadvisorylab/llmnative-react/issues/164)
 **Priorità:** Media
 **Dipende da:** CR-118, CR-174 · stesso standard di llmnative-runner#53 e Agentico CR-102
@@ -193,7 +193,7 @@ nascondono il fallimento: il menu sembrava vero, nessuno si accorgeva dell'error
 - [x] `complete()` senza modello né default dell'app → `AINoModelError`; con il default dell'app lo usa (test).
 - [x] I provider che leggono bene la lista funzionano come prima (suite).
 - [x] Docs `docs/providers/ai.md`, `docs/getting-started/app-configuration.md`, `llms-full.txt`; CHANGELOG.
-- [ ] Release.
+- [x] Release 3.36.0.
 
 ---
 

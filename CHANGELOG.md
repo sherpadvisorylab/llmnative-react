@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.36.0] - 2026-12-30
+
 ### Changed
 
 - CR-176 (#164): the models of a provider are only the ones it lists, never a list of the framework in their place.
