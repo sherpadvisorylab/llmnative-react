@@ -134,6 +134,8 @@ export interface ChatbotProps {
      * `models`: the app keeps its value. Placed where the menu of the models is.
      */
     modelPicker?: React.ReactNode;
+    /** CR-177: the menu of the models opened (the person is about to pick one): the moment to read them fresh. */
+    onModelMenuOpen?: () => void;
     selectedModel?: string;
     onModelChange?: (id: string) => void;
     /** Testo del trigger del selettore modello quando `selectedModel` è vuoto — default
@@ -199,6 +201,7 @@ export function Chatbot({
     commandsSearchable: commandsSearchableProp,
     models = [],
     modelPicker = undefined,
+    onModelMenuOpen = undefined,
     selectedModel,
     onModelChange,
     modelPlaceholder,
@@ -581,6 +584,7 @@ export function Chatbot({
                         // CR-137: the menu of the framework with its search and its groups (sticky headers).
                         <AsyncDropdown<ChatbotModelOption>
                             trigger={{ icon: 'cpu', text: modelLabel ?? modelPlaceholder ?? dict.defaultOption }}
+                            onOpenChange={(open) => { if (open) onModelMenuOpen?.(); }}
                             placement="top"
                             position="start"
                             triggerClassName={chatbotModelTrigger}

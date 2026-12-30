@@ -249,10 +249,29 @@ const errorDetail = (error: unknown): string => {
     return text.replace(/(sk|key|token)[-_A-Za-z0-9]{8,}/gi, '[secret]').slice(0, 200);
 };
 
+/** CR-177: a read asked fresh takes one of the last minute as fresh: reopening a menu is not a call to the provider. */
+export const AI_MODELS_FRESH_MS = 60 * 1000;
+const freshReadAt = new WeakMap<AIProviderAdapter, number>();
+
+/**
+ * The models of the providers of a registry. `forceRefresh` (or `{ fresh: true }`, CR-177: a menu opened to pick a
+ * model) reads every provider again and keeps it; with `fresh` a provider read in the last minute is not read again.
+ * Without it, the copy each provider keeps.
+ */
 export const getAIModelCatalog = async (
     registry: Record<string, AIProviderAdapter>,
-    forceRefresh = false
+    options: boolean | { fresh?: boolean } = false
 ): Promise<AIModelCatalog> => {
+    const fresh = typeof options === 'boolean' ? options : Boolean(options.fresh);
+    const throttled = typeof options !== 'boolean';
+    const refreshOf = (provider: AIProviderAdapter): boolean => {
+        if (!fresh) return false;
+        if (!throttled) return true;
+        const at = freshReadAt.get(provider);
+        if (at !== undefined && Date.now() - at < AI_MODELS_FRESH_MS) return false;
+        freshReadAt.set(provider, Date.now());
+        return true;
+    };
     // BUG FISSATO: un `Promise.all` senza isolamento per-provider faceva sì che il fallimento
     // di UN SOLO provider (`getCapabilities()` rigettato per un errore imprevisto e non protetto
     // — RuntimeAIProvider.getCapabilities() è già ben schermato per il discovery, ma non copre
@@ -264,7 +283,7 @@ export const getAIModelCatalog = async (
     const entries = await Promise.all(
         Object.entries(registry).map(async ([providerId, provider]) => {
             try {
-                return [providerId, await provider.getCapabilities(forceRefresh)] as [string, AIProviderCapabilities];
+                return [providerId, await provider.getCapabilities(refreshOf(provider))] as [string, AIProviderCapabilities];
             } catch (error) {
                 console.warn(`getAIModelCatalog: provider "${providerId}" getCapabilities() failed`, error);
                 return [providerId, { models: [], modelsError: { code: 'models-unavailable', detail: errorDetail(error) } }] as [string, AIProviderCapabilities];

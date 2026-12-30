@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useId, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTheme } from "../../Theme";
 import { useI18n, interpolate } from "../../I18n";
 import { Prompt as PromptConf, PromptVariables, PROMPT_CLEANUP, PROMPT_NO_REFERENCE } from '../../conf/Prompt';
@@ -187,12 +187,11 @@ function usePromptCapabilities() {
         capabilitiesByProvider: {},
     });
 
-    useEffect(() => {
-        let cancelled = false;
-
-        const load = async () => {
+    // CR-177: the models from the copy of each provider when the page opens; read fresh when the menu opens.
+    const live = useRef(true);
+    const load = useCallback(async (fresh: boolean) => {
             if (!aiRegistry || Object.keys(aiRegistry.registry).length === 0) {
-                if (!cancelled) {
+                if (live.current) {
                     setState({
                         modelOptions: getFallbackModelOptions(),
                         capabilitiesByProvider: {},
@@ -201,9 +200,9 @@ function usePromptCapabilities() {
                 return;
             }
 
-            const catalog = await getAIModelCatalog(aiRegistry.registry);
+            const catalog = await getAIModelCatalog(aiRegistry.registry, fresh ? { fresh: true } : false);
 
-            if (cancelled) return;
+            if (!live.current) return;
 
             const modelOptions = catalog.models
                 .map((model) => ({
@@ -217,16 +216,18 @@ function usePromptCapabilities() {
                 modelOptions: [...modelOptions, ...unavailableModelOptions(aiRegistry.registry, catalog.capabilitiesByProvider, textsRef.current)],
                 capabilitiesByProvider: catalog.capabilitiesByProvider,
             });
-        };
-
-        void load();
-
-        return () => {
-            cancelled = true;
-        };
     }, [aiRegistry]);
 
-    return state;
+    useEffect(() => {
+        live.current = true;
+        void load(false);
+        return () => {
+            live.current = false;
+        };
+    }, [load]);
+
+    const refresh = useCallback(() => { void load(true); }, [load]);
+    return { ...state, refresh };
 }
 
 function usePromptAvailability(selectedModelRef?: string, customExecutorAvailable = false): PromptAvailabilityState {
@@ -461,7 +462,7 @@ const PromptRun = ({
     const [runStats, setRunStats] = useState<PromptRunStats | null>(null);
     const ai = useAIProvider();
     const aiRegistry = useAIProviderRegistry();
-    const { modelOptions } = usePromptCapabilities();
+    const { modelOptions, refresh: refreshModels } = usePromptCapabilities();
     // BUG FISSATO: ricadeva sul `defaultModel` hardcoded del provider (scritto a mano nel file
     // del provider framework) sia quando localStorage era vuoto, sia — implicitamente — anche
     // quando conteneva un modello NON PIÙ presente nel catalogo live (nessuna validazione contro
@@ -674,6 +675,7 @@ const PromptRun = ({
                                     commands={commands}
                                     commandsTrigger={commandsTrigger}
                                     models={modelOptions}
+                                    onModelMenuOpen={refreshModels}
                                     selectedModel={selectedModelRef}
                                     onModelChange={(id) => setField(name + ".prompt.model", id)}
                                     showSettings

@@ -160,6 +160,39 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-177 — Il menu dei modelli rilegge dal provider quando si apre, il resto dalla copia
+
+**Stato:** 🚧 in progress
+**Issue:** [#166](https://github.com/sherpadvisorylab/llmnative-react/issues/166)
+**Priorità:** Media
+**Dipende da:** CR-176 · con llmnative-runner#55 e Agentico CR-103
+
+### Motivazione
+
+La copia nel browser dura 24 ore: un modello nuovo (Opus 5.6 su OpenCode Zen il 30/12) compariva con un giorno di
+ritardo. La lista aggiornata serve quando la persona apre il menu per scegliere; il resto (nome sul pulsante, prezzi,
+modello salvato) può stare sulla copia.
+
+### Scope
+
+1. `Chatbot.onModelMenuOpen`: il menu dei modelli si è aperto. `Prompt` lo usa per rileggere ogni provider
+   (`getAIModelCatalog(registry, { fresh: true })`) e aggiornare la copia; il menu mostra subito la copia, poi il nuovo.
+2. Lettura fresca fallita → riga di errore del provider (CR-176), mai la copia.
+3. Un provider letto fresco nell'ultimo minuto (`AI_MODELS_FRESH_MS`) non è riletto.
+4. Senza aprire il menu, la copia come prima; `getAIModelCatalog(registry, true)` invariato.
+
+### Criteri di accettazione
+
+- [x] Aprire il menu rilegge e mostra un modello nuovo senza ricaricare la pagina (test `Prompt.test.tsx`).
+- [x] Il menu mostra subito la copia, poi l'elenco nuovo (test).
+- [x] Lettura fresca fallita → errore del provider (test `AIModelsFresh.test.ts`).
+- [x] Riaprire entro un minuto non rilegge (test).
+- [x] Senza aprire il menu solo la copia (test).
+- [x] Docs `docs/providers/ai.md`, `llms-full.txt`; CHANGELOG.
+- [ ] Release.
+
+---
+
 ## CR-176 — I modelli dei provider AI sempre letti dal provider, senza liste né riserve nel codice
 
 **Stato:** ✅ done (3.36.0)

@@ -180,6 +180,15 @@ cached, so the next read tries again. The model menu of `Prompt` shows it as a r
 `openAICompatible.fallbackModels` stays as the app's own list for an endpoint that does not list its models: it is
 used only when that listing cannot be read. `AIProviderDefinition.fallbackModels` is deprecated and ignored.
 
+### Fresh when needed (CR-177)
+
+The lists are kept in the browser (`ai.models.v4.<provider>`, 24h) and read from there when a page opens. When the
+person opens the model menu of `Prompt` / `Chatbot` (`Chatbot.onModelMenuOpen`), every provider is read again and the
+copy updated: the menu shows the copy at once and the fresh list as soon as it comes; a fresh read that fails shows the
+error row of the provider (CR-176), never the copy. A provider read fresh in the last minute (`AI_MODELS_FRESH_MS`) is
+not read again. An app with its own menu asks the same with `getAIModelCatalog(registry, { fresh: true })`
+(`getAIModelCatalog(registry, true)` still reads everything again, with no minute).
+
 ### Model names (CR-175)
 
 Every model gets `name`, the name models.dev gives it: the same on every provider, without release date, host or

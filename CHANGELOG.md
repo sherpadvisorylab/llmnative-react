@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- CR-177 (#166): the models read fresh when they are needed. Opening the model menu of `Prompt` / `Chatbot`
+  (`Chatbot.onModelMenuOpen`) reads every provider again and updates the copy kept in the browser: the menu shows the
+  copy at once and the fresh list as soon as it comes, so a new model shows up without reloading the page. A fresh
+  read that fails shows the error row of the provider (CR-176), never the copy. A provider read fresh in the last
+  minute is not read again (`AI_MODELS_FRESH_MS`). Elsewhere (the name on the button, prices, the saved model) the copy
+  as before. `getAIModelCatalog(registry, { fresh: true })` for an app with its own menu.
+
 ## [3.36.0] - 2026-12-30
 
 ### Changed
