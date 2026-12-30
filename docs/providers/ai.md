@@ -167,6 +167,19 @@ A model whose price is found nowhere keeps `pricing` undefined and is **still li
 with a variable price (`-1`, e.g. `openrouter/auto`) count as not found.
 `isFreeAIModel(model)` is true when both prices are 0.
 
+### Models only from the provider (CR-176)
+
+The models of a provider are the ones it lists (`discoverModels`), never a list of the framework in their place: no
+built-in provider has `fallbackModels` or a `defaultModel`. When the listing cannot be read (an error, no answer, an
+empty list) `getCapabilities()` gives `models: []` and `modelsError: { code: 'models-unavailable', detail }`; nothing is
+cached, so the next read tries again. The model menu of `Prompt` shows it as a row of that provider's group,
+"Models not read from the provider", with an error badge (`ChatbotModelOption.unavailable`: muted, never picked).
+
+`complete()` uses the model asked, else the `defaultModel` the app configured (`cloudflare.defaultModel`,
+`vertex.defaultModel`, `openAICompatible.defaultModel`); with neither it throws `AINoModelError` (`code: 'no-model'`).
+`openAICompatible.fallbackModels` stays as the app's own list for an endpoint that does not list its models: it is
+used only when that listing cannot be read. `AIProviderDefinition.fallbackModels` is deprecated and ignored.
+
 ### Model names (CR-175)
 
 Every model gets `name`, the name models.dev gives it: the same on every provider, without release date, host or
@@ -533,6 +546,7 @@ import type {
 class GatewayAIProvider implements AIProviderAdapter {
   id = 'gateway';
   label = 'Gateway';
+  // CR-176: optional, the model an answer uses when it asks none.
   defaultModel = 'gateway/default';
 
   isConfigured() {

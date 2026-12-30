@@ -22,7 +22,7 @@ import type {
     AIReasoningLevel,
     AIRequestOptions,
 } from './AIProvider';
-import { AIOutputError, formatAIModelRef } from './AIProvider';
+import { AINoModelError, AIOutputError, formatAIModelRef } from './AIProvider';
 import { withModelsDevNames, withModelsDevPricing } from './modelsDevPricing';
 
 export type BuiltInAIProviderId = 'openai' | 'openrouter' | 'opencode' | 'opencode-go' | 'openai-compatible' | 'deepseek' | 'gemini' | 'anthropic' | 'mistral' | 'glm' | 'cloudflare' | 'groq' | 'vertex';
@@ -41,8 +41,10 @@ export type AIProviderDefinition = {
     description?: string;
     configKey?: string;
     requiredConfigKeys?: string[];
-    defaultModel: string;
-    fallbackModels: string[];
+    /** CR-176: the model an answer uses when it asks none, only as the app configured it (never one of the framework). */
+    defaultModel?: string;
+    /** @deprecated CR-176: ignored. The models are read from the provider, never from a list in their place. */
+    fallbackModels?: string[];
     /** URL to the provider's API key management page (shown in UI on validation error, and
      * surfaced as ProviderDescriptor.credentialsUrl via toProviderDescriptor()). */
     dashboardUrl?: string;
@@ -241,6 +243,12 @@ const normalizeModels = (definition: AIProviderDefinition, models: Array<string 
     })
 );
 
+/** CR-176: what a failed listing says, short and with no secret (a status, a message of the provider). */
+const errorDetail = (error: unknown): string => {
+    const text = error instanceof Error ? error.message : typeof error === 'string' ? error : 'failed';
+    return text.replace(/(sk|key|token)[-_A-Za-z0-9]{8,}/gi, '[secret]').slice(0, 200);
+};
+
 export const getAIModelCatalog = async (
     registry: Record<string, AIProviderAdapter>,
     forceRefresh = false
@@ -259,7 +267,7 @@ export const getAIModelCatalog = async (
                 return [providerId, await provider.getCapabilities(forceRefresh)] as [string, AIProviderCapabilities];
             } catch (error) {
                 console.warn(`getAIModelCatalog: provider "${providerId}" getCapabilities() failed`, error);
-                return [providerId, { models: [] }] as [string, AIProviderCapabilities];
+                return [providerId, { models: [], modelsError: { code: 'models-unavailable', detail: errorDetail(error) } }] as [string, AIProviderCapabilities];
             }
         })
     );
@@ -293,7 +301,7 @@ export const getAIModelCatalog = async (
 export class RuntimeAIProvider implements AIProviderAdapter {
     id: BuiltInAIProviderId;
     label: string;
-    defaultModel: string;
+    defaultModel?: string;
     dashboardUrl?: string;
     private readonly definition: AIProviderDefinition;
     private readonly apiKey: AICredential;
@@ -302,7 +310,7 @@ export class RuntimeAIProvider implements AIProviderAdapter {
         this.definition = definition;
         this.id = definition.id;
         this.label = definition.label;
-        this.defaultModel = definition.defaultModel;
+        if (definition.defaultModel) this.defaultModel = definition.defaultModel;
         this.dashboardUrl = definition.dashboardUrl;
         this.apiKey = apiKey;
     }
@@ -319,6 +327,13 @@ export class RuntimeAIProvider implements AIProviderAdapter {
             `AIProvider:${this.id}`,
             this.isConfigured() ? [] : missingKeys
         );
+    }
+
+    /** CR-176: the model of an answer: the one asked, else the one the app configured; none is an error. */
+    private modelOf(request: AICompleteRequest): string {
+        const model = request.model || this.defaultModel;
+        if (!model) throw new AINoModelError(this.id);
+        return model;
     }
 
     /** The key to send now: a fixed one, or a fresh one from its source. */
@@ -350,15 +365,16 @@ export class RuntimeAIProvider implements AIProviderAdapter {
             };
         }
 
-        let items = normalizeModels(this.definition, this.definition.fallbackModels);
-
+        // CR-176: the models as the provider lists them, never a list of the code in their place. Not read (or none):
+        // an error said with no models, and nothing cached, so the next read tries again.
+        let items: AIModelDescriptor[];
         try {
             const discovered = await this.definition.discoverModels(await this.key());
-            if (discovered.length > 0) {
-                items = normalizeModels(this.definition, discovered);
-            }
+            if (!discovered.length) return { ...this.providerCapabilities, models: [], modelsError: { code: 'models-unavailable', detail: 'empty' } };
+            items = normalizeModels(this.definition, discovered);
         } catch (error) {
             console.warn(`AIProvider:${this.id} model discovery failed`, error);
+            return { ...this.providerCapabilities, models: [], modelsError: { code: 'models-unavailable', detail: errorDetail(error) } };
         }
 
         items = await withModelsDevPricing(this.definition.pricingProvider ?? this.id, items);
@@ -374,7 +390,7 @@ export class RuntimeAIProvider implements AIProviderAdapter {
     async complete(request: AICompleteRequest): Promise<AICompleteResult | null> {
         const filled: AIDefinitionCompleteRequest = {
             ...request,
-            model: request.model || this.defaultModel,
+            model: this.modelOf(request),
             prompt: Prompt.parsePrompt(request.prompt, { ...request.data, ...request } as PromptVariables & AICompleteRequest),
         };
         if (!request.output) return this.definition.complete(await this.key(), filled);

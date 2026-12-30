@@ -45,7 +45,8 @@ describe('createCloudflareProviderDefinition()', () => {
 
     it('exposes id, default model and the two credential fields', () => {
         expect(definition.id).toBe('cloudflare');
-        expect(definition.defaultModel).toBe('@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+        // CR-176: a default only as the app configures it.
+        expect(definition.defaultModel).toBeUndefined();
         expect(definition.credentialFields?.map((f) => f.key)).toEqual(['apiKey', 'accountId']);
         expect(definition.requiredConfigKeys).toEqual(['ai.cloudflare.apiToken', 'ai.cloudflare.accountId']);
         expect(definition.capabilities).toMatchObject({ supportsTemperature: true, supportsVision: true });

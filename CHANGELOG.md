@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.36.0] - 2026-12-30
+
+### Changed
+
+- CR-176 (#164): the models of a provider are only the ones it lists, never a list of the framework in their place.
+  No built-in provider has `fallbackModels` or a `defaultModel` any more (Cloudflare and Vertex: a default only as
+  the app configures it). A listing that fails or is empty gives `models: []` and `modelsError: { code:
+  'models-unavailable', detail }` in the capabilities, is not cached (the next read tries again), and the model menu
+  of `Prompt` says it in the group of the provider with an error badge (`ChatbotModelOption.unavailable`: a row never
+  picked). `complete()` with no model and no `defaultModel` configured by the app throws `AINoModelError`
+  (`code: 'no-model'`). `openAICompatible.fallbackModels` stays the app's own list, used only when its endpoint
+  cannot be listed. `AIProviderDefinition.fallbackModels` is deprecated and ignored.
+- Migration: an app that called `complete()` without a model, relying on the default of the framework, names the model
+  or configures one (`cloudflare.defaultModel`, `vertex.defaultModel`, `openAICompatible.defaultModel`, its own adapter).
+
 ## [3.35.0] - 2026-12-29
 
 ### Added

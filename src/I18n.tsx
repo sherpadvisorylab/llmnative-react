@@ -270,6 +270,9 @@ export interface I18nDict {
         dropFilesHere:          string;
         modelPricing:           string;
         modelPriceNotFound:     string;
+        /** CR-176: the row of a provider whose models could not be read from it, and its badge. */
+        modelsUnavailable:      string;
+        modelsUnavailableBadge: string;
         attachmentsNotSupported: string;
         run:                    string;
         runFailed:              string;

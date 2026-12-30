@@ -13,8 +13,13 @@ type OpenAICompatibleDefinitionOptions = {
     description: string;
     configKey: string;
     requiredConfigKeys?: string[];
-    defaultModel: string;
-    fallbackModels: string[];
+    /** CR-176: the model an answer uses when it asks none, only as the app configured it. */
+    defaultModel?: string;
+    /**
+     * CR-176: the models the app configured for an endpoint that does not list them (`openAICompatible.fallbackModels`),
+     * used only when its listing cannot be read; never a list of the framework.
+     */
+    configuredModels?: string[];
     baseUrl: string;
     modelsUrl?: string;
     chatCompletionsUrl?: string;
@@ -111,7 +116,7 @@ export const createOpenAICompatibleProviderDefinition = ({
     configKey,
     requiredConfigKeys,
     defaultModel,
-    fallbackModels,
+    configuredModels,
     baseUrl,
     modelsUrl,
     chatCompletionsUrl,
@@ -149,8 +154,7 @@ export const createOpenAICompatibleProviderDefinition = ({
         description,
         configKey,
         requiredConfigKeys,
-        defaultModel,
-        fallbackModels,
+        ...(defaultModel ? { defaultModel } : {}),
         dashboardUrl,
         credentialsHint,
         credentialFields: id === 'openai-compatible'
@@ -167,7 +171,11 @@ export const createOpenAICompatibleProviderDefinition = ({
                 headers: {
                     Authorization: `Bearer ${apiKey}`,
                 },
-            }, proxyFetch);
+            }, proxyFetch).catch((error: unknown) => {
+                if (configuredModels?.length) return null;
+                throw error;
+            });
+            if (!Array.isArray(response?.data) && configuredModels?.length) return configuredModels;
             return Array.isArray(response?.data)
                 ? response.data
                     .map((entry: Record<string, unknown>) => mapModelEntry(entry ?? {}))

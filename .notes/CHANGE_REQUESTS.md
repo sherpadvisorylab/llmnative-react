@@ -160,6 +160,43 @@ Richiesto dal consumer `llmnative-cms`.
 
 ---
 
+## CR-176 — I modelli dei provider AI sempre letti dal provider, senza liste né riserve nel codice
+
+**Stato:** ✅ done (3.36.0)
+**Issue:** [#164](https://github.com/sherpadvisorylab/llmnative-react/issues/164)
+**Priorità:** Media
+**Dipende da:** CR-118, CR-174 · stesso standard di llmnative-runner#53 e Agentico CR-102
+
+### Motivazione
+
+Ogni provider AI aveva una lista di modelli nel codice (`fallbackModels`, `OPENCODE_GO_FALLBACK_MODELS` "del listino
+del 2026-11-05"…) usata quando la lettura falliva, e un `defaultModel` scritto nel framework. Le liste invecchiano e
+nascondono il fallimento: il menu sembrava vero, nessuno si accorgeva dell'errore, ogni modello nuovo chiedeva una release.
+
+### Scope
+
+1. Tolti `fallbackModels` e `defaultModel` dai provider built-in (anche Cloudflare e Vertex: un default solo se l'app
+   lo configura). `AIProviderDefinition.fallbackModels` deprecato e ignorato; `defaultModel` opzionale anche su
+   `AIProviderAdapter`.
+2. `getCapabilities()`: lettura fallita o vuota → `models: []` e `modelsError: { code: 'models-unavailable', detail }`,
+   non in cache (la lettura dopo riprova); `getAIModelCatalog` lo dice anche per un adapter che lancia.
+3. Il menu di `Prompt` mostra nel gruppo del provider la riga "Models not read from the provider" con badge di errore;
+   `ChatbotModelOption.unavailable`: attenuata, mai scelta.
+4. `complete()` senza modello e senza default dell'app → `AINoModelError` (`code: 'no-model'`).
+5. `openAICompatible.fallbackModels` resta la lista dell'app (`configuredModels`), usata solo se l'endpoint non elenca.
+
+### Criteri di accettazione
+
+- [x] Nessuna lista e nessun modello predefinito nei provider built-in (test `AIModelsFromProvider.test.ts`).
+- [x] Lettura fallita o vuota → `models: []` e `modelsError`, non in cache, la lettura dopo riprova (test).
+- [x] Riga di errore nel gruppo del provider, non selezionabile (test `Chatbot.test.tsx`).
+- [x] `complete()` senza modello né default dell'app → `AINoModelError`; con il default dell'app lo usa (test).
+- [x] I provider che leggono bene la lista funzionano come prima (suite).
+- [x] Docs `docs/providers/ai.md`, `docs/getting-started/app-configuration.md`, `llms-full.txt`; CHANGELOG.
+- [x] Release 3.36.0.
+
+---
+
 ## CR-175 — Il menu dei modelli mostra il nome di models.dev, uguale per ogni provider
 
 **Stato:** ✅ done (3.35.0)

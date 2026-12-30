@@ -188,10 +188,10 @@ describe('the native modes of the providers', () => {
 describe('where a model processes the data', () => {
     it('is unknown unless the provider declares it, and says how the model gives a structured answer', async () => {
         const { definition } = scripted([]);
-        const capabilities = await new RuntimeAIProvider({ ...definition, fallbackModels: ['m1'] }, 'k').getCapabilities(true);
+        const capabilities = await new RuntimeAIProvider({ ...definition, discoverModels: async () => ['m1'] }, 'k').getCapabilities(true);
         expect(capabilities.models[0]).toMatchObject({ model: 'm1', dataRegion: 'unknown', structuredOutput: 'prompted' });
         expect(capabilities).toMatchObject({ dataRegion: 'unknown', structuredOutput: 'prompted' });
-        const eu = await new RuntimeAIProvider({ ...definition, fallbackModels: ['m2'], dataRegion: 'eu', structuredOutput: 'native', cacheKey: 'eu-test' }, 'k').getCapabilities(true);
+        const eu = await new RuntimeAIProvider({ ...definition, discoverModels: async () => ['m2'], dataRegion: 'eu', structuredOutput: 'native', cacheKey: 'eu-test' }, 'k').getCapabilities(true);
         expect(eu.models[0]).toMatchObject({ dataRegion: 'eu', structuredOutput: 'native' });
     });
 });

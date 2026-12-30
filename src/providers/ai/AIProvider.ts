@@ -70,7 +70,15 @@ export interface AIProviderCapabilities {
     structuredOutput?: AIStructuredOutputMode;
     /** Where the provider processes the data (CR-132), as its endpoint guarantees; absent means `unknown`. */
     dataRegion?: AIDataRegion;
+    /**
+     * CR-176: the models could not be read from the provider (`models` is then empty): never a list of the code in
+     * their place. `detail` says how (the error of the listing, `empty`); it holds no key.
+     */
+    modelsError?: AIModelsError;
 }
+
+/** CR-176: why the models of a provider are not there. */
+export type AIModelsError = { code: 'models-unavailable'; detail?: string };
 
 export interface AIAttachment {
     mimeType: string;
@@ -187,6 +195,15 @@ export class AIOutputError extends Error {
     }
 }
 
+/** CR-176: an answer asked with no model, and none configured by the app: the framework has no model of its own. */
+export class AINoModelError extends Error {
+    readonly code = 'no-model' as const;
+    constructor(readonly provider: string) {
+        super(`${provider}: no model asked and none configured`);
+        this.name = 'AINoModelError';
+    }
+}
+
 export interface AIKeyValidationResult {
     valid: boolean;
     /** Human-readable error from the provider API (e.g. "Incorrect API key provided"). */
@@ -198,7 +215,8 @@ export interface AIKeyValidationResult {
 export interface AIProviderAdapter extends ProviderConfigurable {
     id: string;
     label: string;
-    defaultModel: string;
+    /** CR-176: the model an answer uses when it asks none, only as the app configured it; absent: none. */
+    defaultModel?: string;
     /** URL to the provider's API key management page. */
     dashboardUrl?: string;
     getCapabilities(forceRefresh?: boolean): Promise<AIProviderCapabilities>;

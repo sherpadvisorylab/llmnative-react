@@ -1660,6 +1660,12 @@ const catalog   = getAIModelCatalog()       // modelli disponibili
 // di un alias (opus → claude-opus-4-5), `name` è quello dell'id. describeAIModel(m) → { label: name ?? model, detail? }
 // (detail = id o alias, mostrato piccolo e cercato: ChatbotModelOption.detail). withModelsDevNames(providerId, models)
 // dà i nomi ai descriptor costruiti dall'app. Il valore salvato resta provider/model.
+// CR-176: i modelli solo dal provider (discoverModels), mai una lista del framework: nessun fallbackModels né
+// defaultModel nei provider built-in. Lista non letta (errore, vuota) → capabilities { models: [], modelsError:
+// { code: 'models-unavailable', detail } }, non in cache; il menu di Prompt mostra nel gruppo del provider la riga
+// "Models not read from the provider" con badge di errore (ChatbotModelOption.unavailable: mai scelta).
+// complete() senza model e senza defaultModel configurato dall'app → AINoModelError (code 'no-model').
+// openAICompatible.fallbackModels resta la lista dell'app, usata solo se l'endpoint non elenca i modelli.
 
 // Provider adapter restituito da useAIProvider()
 const text  = await provider.fetch("Scrivi un titolo per: {keyword}", { keyword: "React" })

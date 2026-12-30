@@ -12,22 +12,7 @@ const OPENCODE_GO_MODELS_URL = 'https://opencode.ai/zen/go/v1/models';
 const OPENCODE_GO_CHAT_URL = 'https://opencode.ai/zen/go/v1/chat/completions';
 export const OPENCODE_GO_SESSION_HEADER = 'x-opencode-session';
 
-const OPENCODE_GO_DEFAULT_MODEL = 'kimi-k3';
 
-/** Ids of the live `/zen/go/v1/models` listing on 2026-11-05, the free ones (OpenCode only) left out. */
-const OPENCODE_GO_FALLBACK_MODELS = [
-    OPENCODE_GO_DEFAULT_MODEL,
-    'kimi-k3.1-pro',
-    'glm-5.3',
-    'glm-5.3-flash',
-    'deepseek-v4.1-flash',
-    'deepseek-v4-pro',
-    'qwen3.8-max',
-    'qwen3.8-flash',
-    'minimax-m3',
-    'claude-haiku-5-5',
-    'gemini-4-argon',
-];
 
 const newSessionId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `s-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -36,8 +21,6 @@ export const OPENCODE_GO_PROVIDER_DEFINITION: AIProviderDefinition = {
     label: 'OpenCode Go',
     description: 'OpenCode Go — a monthly subscription to open and frontier coding models, with an API key.',
     configKey: 'openCodeGoApiKey',
-    defaultModel: OPENCODE_GO_DEFAULT_MODEL,
-    fallbackModels: OPENCODE_GO_FALLBACK_MODELS,
     dashboardUrl: 'https://opencode.ai/go',
     credentialsHint: 'OpenCode Console → subscribe to Go → API key.',
     credentialFields: [{ key: 'apiKey', label: 'API Key', type: 'password' }],

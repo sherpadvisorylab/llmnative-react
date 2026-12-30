@@ -9,8 +9,6 @@ export const GROQ_PROVIDER_DEFINITION = createOpenAICompatibleProviderDefinition
     label: 'Groq',
     description: 'Very fast inference on open-weight models, with a free tier.',
     configKey: 'groqApiKey',
-    defaultModel: 'openai/gpt-oss-120b',
-    fallbackModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
     baseUrl: 'https://api.groq.com/openai/v1',
     dashboardUrl: 'https://console.groq.com/keys',
     credentialsHint: 'Groq Console → API Keys → Create API Key.',

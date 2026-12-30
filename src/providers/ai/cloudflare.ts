@@ -60,7 +60,7 @@ const withEmptyAssistantContent = (history?: AIConversationTurn[]) =>
  * AIProviderDefinition.complete()/discoverModels() only ever receive the API token. */
 export const createCloudflareProviderDefinition = ({
     accountId,
-    defaultModel = '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    defaultModel,
     includePaidModels = false,
 }: CloudflareProviderOptions): AIProviderDefinition => {
     const accountUrl = `${CLOUDFLARE_API_BASE}/accounts/${encodeURIComponent(accountId.trim())}`;
@@ -82,9 +82,8 @@ export const createCloudflareProviderDefinition = ({
         description: DESCRIPTION,
         configKey: 'cloudflare',
         requiredConfigKeys: ['ai.cloudflare.apiToken', 'ai.cloudflare.accountId'],
-        defaultModel,
-        fallbackModels: [defaultModel, '@cf/openai/gpt-oss-120b', '@cf/qwen/qwen3-30b-a3b-fp8', '@cf/meta/llama-4-scout-17b-16e-instruct']
-            .filter((model, index, all) => all.indexOf(model) === index),
+        // CR-176: a default only as the app configured it; the models from Workers AI, never a list of the code.
+        ...(defaultModel ? { defaultModel } : {}),
         baseUrl: `${accountUrl}/ai/v1`,
         dashboardUrl: DASHBOARD_URL,
         credentialsHint: CREDENTIALS_HINT,

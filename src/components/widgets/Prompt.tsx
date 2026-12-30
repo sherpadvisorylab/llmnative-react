@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useId, useState } from 'react';
+﻿import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTheme } from "../../Theme";
 import { useI18n, interpolate } from "../../I18n";
 import { Prompt as PromptConf, PromptVariables, PROMPT_CLEANUP, PROMPT_NO_REFERENCE } from '../../conf/Prompt';
@@ -159,8 +159,29 @@ const PromptFieldHeader = ({
     </div>
 );
 
+/**
+ * CR-176: a provider whose models could not be read says so in its group, a row that cannot be picked with an error
+ * badge; never a list in their place.
+ */
+const unavailableModelOptions = (
+    registry: Record<string, { label: string }>,
+    capabilitiesByProvider: Record<string, AIProviderCapabilities>,
+    texts: { modelsUnavailable: string; modelsUnavailableBadge: string },
+): ChatbotModelOption[] => Object.entries(capabilitiesByProvider)
+    .filter(([, capabilities]) => capabilities.modelsError)
+    .map(([providerId]) => ({
+        value: `__unavailable:${providerId}`,
+        label: texts.modelsUnavailable,
+        group: registry[providerId]?.label ?? providerId,
+        groupBadge: { label: texts.modelsUnavailableBadge, variant: 'danger' as const },
+        unavailable: true,
+    }));
+
 function usePromptCapabilities() {
     const aiRegistry = useAIProviderRegistry();
+    const texts = useI18n('prompt');
+    const textsRef = useRef(texts);
+    textsRef.current = texts;
     const [state, setState] = useState<PromptCapabilitiesState>({
         modelOptions: getFallbackModelOptions(),
         capabilitiesByProvider: {},
@@ -193,7 +214,7 @@ function usePromptCapabilities() {
                 }));
 
             setState({
-                modelOptions: modelOptions.length > 0 ? modelOptions : getFallbackModelOptions(),
+                modelOptions: [...modelOptions, ...unavailableModelOptions(aiRegistry.registry, catalog.capabilitiesByProvider, textsRef.current)],
                 capabilitiesByProvider: catalog.capabilitiesByProvider,
             });
         };
