@@ -93,8 +93,9 @@ export default function UserEdit() {
   <Input name="address.city" label="City" />
   <Input name="address.zip" label="ZIP" />
 
-  <Repeat name="tags" defaultLength={3}>
-    {(index) => <Input name={`tags.${index}`} label={`Tag ${index + 1}`} />}
+  {/* Each row is an object: tags.0.label, tags.1.label… */}
+  <Repeat name="tags" minItems={3}>
+    {({ index }) => <Input name="label" label={`Tag ${index + 1}`} />}
   </Repeat>
 </Form>
 ```

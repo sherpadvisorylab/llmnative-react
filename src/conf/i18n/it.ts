@@ -224,6 +224,11 @@ export const it: I18nDict = {
         createPlaceholder: 'Scrivi o premi Invio per creare...',
         remove: 'Rimuovi',
     },
+    repeat: {
+        add: 'Aggiungi',
+        addItem: 'Aggiungi elemento',
+        removeItem: 'Rimuovi elemento {index}',
+    },
     iconPicker: {
         title: 'Scegli un\'icona',
         choose: 'Scegli un\'icona',

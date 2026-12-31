@@ -115,5 +115,35 @@ describe('Repeat', () => {
             });
         });
     });
+    // CR-098: the vertical layout draws its rows, and the buttons have names.
+    it('draws the rows of the vertical layout with their fields and a named remove button', () => {
+        renderWithProviders(
+            <Form defaultValues={{ tasks: [{ title: 'Plan' }, { title: 'Ship' }] }}>
+                <Repeat name="tasks" layout="vertical">
+                    <Input name="title" label="Title" />
+                </Repeat>
+            </Form>
+        );
+
+        expect(screen.getByDisplayValue('Plan')).toBeInTheDocument();
+        expect(screen.getByDisplayValue('Ship')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Remove item 2' }));
+        expect(screen.queryByDisplayValue('Ship')).not.toBeInTheDocument();
+        expect(screen.getByDisplayValue('Plan')).toBeInTheDocument();
+    });
+
+    it('names the add button when it is an icon next to the label, and every remove button by its row', () => {
+        renderWithProviders(
+            <Form defaultValues={{ tasks: [{ title: 'Plan' }, { title: 'Ship' }] }}>
+                <Repeat name="tasks" label="Tasks" layout="inline">
+                    <Input name="title" label="Title" />
+                </Repeat>
+            </Form>
+        );
+
+        expect(screen.getByRole('button', { name: 'Add item' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Remove item 1' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Remove item 2' })).toBeInTheDocument();
+    });
 });
 

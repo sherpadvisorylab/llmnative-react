@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.39.0] - 2026-12-31
+
+### Added
+
+- `Repeat` `layout="vertical"` (CR-098, GH issue #69): a card per row with its fields stacked and the remove button
+  in its corner. Before, the layout drew nothing.
+- i18n namespace `repeat` (`add`, `addItem`, `removeItem` with `{index}`) in en, it, de, ru, zh, ar.
+
+### Fixed
+
+- `Repeat` buttons have accessible names: each remove button "Remove item N", the icon add button next to the label
+  "Add item"; the text "Add" is translated (CR-098).
+- Docs of `Repeat` (`llms-full.txt`, `llms.txt`, README, patterns, nested form example): no `defaultLength` (not a
+  prop: the starting rows are `minItems`), the function children receive `{ index, record, records, remove }`, rows
+  are objects, field names relative to the row (CR-098).
+
 ## [3.38.0] - 2026-12-30
 
 ### Changed

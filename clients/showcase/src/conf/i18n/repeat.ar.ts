@@ -77,7 +77,7 @@ export default defineLocaleMessages({
                     onAdd: { description: 'يتم استدعاؤه بعد إضافة عنصر.' },
                     onRemove: { description: 'يتم استدعاؤه بعد إزالة عنصر.' },
                     className: { description: 'فئات CSS على الغلاف الجذري.' },
-                    layout: { description: 'horizontal — بطاقة مرقمة لكل عنصر؛ inline — صف مضغوط لكل عنصر.' },
+                    layout: { description: 'horizontal — بطاقة مرقمة لكل عنصر؛ vertical — بطاقة بحقول مكدسة وزر الإزالة في زاويتها؛ inline — صف مضغوط لكل عنصر.' },
                     minItems: { description: 'الحد الأدنى للعناصر — زر الإزالة مخفي لأول N عناصر.' },
                     maxItems: { description: 'الحد الأقصى للعناصر — زر الإضافة مخفي عند بلوغ الحد.' },
                     label: { description: 'تسمية القسم فوق القائمة؛ زر الإضافة يوضع بجانبها.' },

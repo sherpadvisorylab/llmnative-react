@@ -224,6 +224,11 @@ export const ar: I18nDict = {
         createPlaceholder: 'اكتب أو اضغط Enter للإنشاء...',
         remove: 'إزالة',
     },
+    repeat: {
+        add: 'إضافة',
+        addItem: 'إضافة عنصر',
+        removeItem: 'إزالة العنصر {index}',
+    },
     iconPicker: {
         title: 'اختر أيقونة',
         choose: 'اختر أيقونة',

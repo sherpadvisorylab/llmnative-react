@@ -77,7 +77,7 @@ export default defineLocaleMessages({
                     onAdd: { description: 'Wird nach dem Hinzufuegen eines Elements aufgerufen.' },
                     onRemove: { description: 'Wird nach dem Entfernen eines Elements aufgerufen.' },
                     className: { description: 'CSS-Klassen auf dem Root-Wrapper.' },
-                    layout: { description: 'horizontal — nummerierte Karte pro Element; inline — kompakte Zeile pro Element.' },
+                    layout: { description: 'horizontal — nummerierte Karte pro Element; vertical — Karte mit gestapelten Feldern und Entfernen-Schaltfläche in der Ecke; inline — kompakte Zeile pro Element.' },
                     minItems: { description: 'Minimale Anzahl von Elementen — Entfernen-Button fuer erste N Elemente ausgeblendet.' },
                     maxItems: { description: 'Maximale Anzahl von Elementen — Hinzufuegen-Button ausgeblendet bei Limit.' },
                     label: { description: 'Abschnittslabel ueber der Liste; Hinzufuegen-Button wird inline platziert.' },

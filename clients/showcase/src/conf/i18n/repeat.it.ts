@@ -77,7 +77,7 @@ export default defineLocaleMessages({
                     onAdd: { description: 'Chiamata dopo aver aggiunto un elemento.' },
                     onRemove: { description: 'Chiamata dopo aver rimosso un elemento.' },
                     className: { description: 'Classi CSS sul wrapper root.' },
-                    layout: { description: 'horizontal — card numerata per elemento; inline — riga compatta per elemento.' },
+                    layout: { description: 'horizontal — card numerata per elemento; vertical — card con i campi in colonna e la rimozione nell’angolo; inline — riga compatta per elemento.' },
                     minItems: { description: 'Numero minimo di elementi — il pulsante rimuovi e nascosto per i primi N elementi.' },
                     maxItems: { description: 'Numero massimo di elementi — il pulsante aggiungi e nascosto una volta raggiunto il limite.' },
                     label: { description: 'Label della sezione sopra la lista; il pulsante aggiungi e posizionato inline.' },

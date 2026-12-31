@@ -13,7 +13,7 @@ export default function RepeatPage() {
     const repeatProps = React.useMemo<PropDef[]>(() => [
         { name: 'name', type: 'string', required: true, description: t.propsDocs.items.name.description, control: 'text' },
         { name: 'children', type: 'ReactNode | ((record, records, index) => ReactNode)', required: true, description: t.propsDocs.items.children.description },
-        { name: 'layout', type: 'horizontal | inline', default: 'horizontal', description: t.propsDocs.items.layout.description, control: 'select', options: ['horizontal', 'inline'] },
+        { name: 'layout', type: 'horizontal | vertical | inline', default: 'horizontal', description: t.propsDocs.items.layout.description, control: 'select', options: ['horizontal', 'vertical', 'inline'] },
         { name: 'label', type: 'string', description: t.propsDocs.items.label.description, control: 'text' },
         { name: 'minItems', type: 'number', description: t.propsDocs.items.minItems.description, control: 'number', min: 0, max: 5 },
         { name: 'maxItems', type: 'number', description: t.propsDocs.items.maxItems.description, control: 'number', min: 1, max: 8 },

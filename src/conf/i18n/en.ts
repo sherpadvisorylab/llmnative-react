@@ -308,6 +308,11 @@ export const en: I18nDict = {
         createPlaceholder: 'Type or press Enter to create...',
         remove: 'Remove',
     },
+    repeat: {
+        add: 'Add',
+        addItem: 'Add item',
+        removeItem: 'Remove item {index}',
+    },
     iconPicker: {
         title: 'Choose an icon',
         choose: 'Choose an icon',

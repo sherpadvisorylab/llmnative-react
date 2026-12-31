@@ -224,6 +224,11 @@ export const zh: I18nDict = {
         createPlaceholder: '输入或按回车创建...',
         remove: '移除',
     },
+    repeat: {
+        add: '添加',
+        addItem: '添加项目',
+        removeItem: '删除项目 {index}',
+    },
     iconPicker: {
         title: '选择图标',
         choose: '选择图标',

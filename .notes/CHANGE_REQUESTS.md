@@ -106,7 +106,7 @@
 | [CR-095](#cr-095--sidenav-voci-fissate-in-fondo-bottomitems-docs-imageavatar) | SideNav: voci fissate in fondo (bottomItems); docs ImageAvatar | Media | CR-093 | ✅ |
 | [CR-096](#cr-096--autocomplete-combobox-disegnata-al-posto-del-datalist-nativo) | Autocomplete: combobox disegnata al posto del datalist nativo | Alta | — | ✅ |
 | [CR-097](#cr-097--testi-visibili-dei-componenti-traducibili-i18n) | Testi visibili dei componenti traducibili (i18n) | Media | CR-093 | ✅ |
-| [CR-098](#cr-098--repeat-documentazione-allineata-al-comportamento-layout-vertical-e-accessibilità) | Repeat: documentazione allineata al comportamento, layout vertical e accessibilità | Media | — | ⬜ |
+| [CR-098](#cr-098--repeat-documentazione-allineata-al-comportamento-layout-vertical-e-accessibilità) | Repeat: documentazione allineata al comportamento, layout vertical e accessibilità | Media | — | ✅ |
 | [CR-099](#cr-099--label-dei-campi-stringa-o-nodo-react) | Label dei campi: stringa o nodo React | Media | — | ✅ |
 | [CR-100](#cr-100--tree-albero-di-nodi-accessibile) | Tree: albero di nodi accessibile | Media | — | ✅ |
 | [CR-101](#cr-101--modal-stackedbehind-in-stile-google-tag-manager) | Modal stackedBehind in stile Google Tag Manager | Media | — | ✅ |
@@ -2688,7 +2688,7 @@ l'unica strada è markup fuori dalla label. Si estende la label stessa, senza nu
 
 ## CR-098 — Repeat: documentazione allineata al comportamento, layout vertical e accessibilità
 
-**Stato:** ⬜ todo
+**Stato:** ✅ done (3.39.0)
 **Issue:** [#69](https://github.com/sherpadvisorylab/llmnative-react/issues/69)
 **Priorità:** Media
 **Dipende da:** —
@@ -2712,11 +2712,25 @@ relativo. Inoltre l'esempio della sezione Form usa `{(i) => ...}` (la funzione r
 
 ### Checklist
 
-- [ ] Docs corrette e copiabili
-- [ ] Nomi completi gestiti o segnalati, con test
-- [ ] Layout vertical funzionante o rimosso
-- [ ] Nomi accessibili tradotti
-- [ ] Release
+- [x] Docs corrette e copiabili
+- [x] Nomi completi gestiti o segnalati, con test
+- [x] Layout vertical funzionante o rimosso
+- [x] Nomi accessibili tradotti
+- [x] Release
+
+### Esito (3.39.0)
+
+- `layout="vertical"`: una card per riga con i campi in colonna e la rimozione nell'angolo (prima un fragment vuoto).
+- Nomi accessibili: rimozione "Remove item N" (`aria-label` e `title`), aggiunta a icona accanto all'etichetta "Add
+  item"; il testo fisso "Add" è `dict.add`. Namespace i18n `repeat` (`add`, `addItem`, `removeItem` con `{index}`)
+  in 6 lingue.
+- Nomi completi: già gestiti dalla CR-140 (`items.0.name` nella riga `items.0` resta com'è).
+- Docs (`llms-full.txt`, `llms.txt`, README, `docs/patterns`, `docs/examples/form-nested.md`, showcase): niente più
+  `defaultLength` (non esiste: le righe iniziali sono `minItems`), la funzione riceve `{ index, record, records,
+  remove }`, righe come oggetti (un array di valori semplici non è supportato), nomi relativi alla riga, `readOnly`
+  tolto dall'esempio principale; il playground offre `vertical`.
+- La PR #71 (ottobre, framework 1.x) è stata rifatta su `main`, non fatta entrare.
+- Test: `tests/unit/components/Repeat.test.tsx`.
 
 ---
 
