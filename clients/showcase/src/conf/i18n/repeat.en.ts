@@ -77,7 +77,7 @@ export default defineLocaleMessages({
                     onAdd: { description: 'Called after adding an item.' },
                     onRemove: { description: 'Called after removing an item.' },
                     className: { description: 'CSS classes on root wrapper.' },
-                    layout: { description: 'horizontal — numbered card per item; inline — compact single-row per item.' },
+                    layout: { description: 'horizontal — numbered card per item; vertical — card with stacked fields and the remove button in its corner; inline — compact single-row per item.' },
                     minItems: { description: 'Minimum number of items — remove button hidden for first N items.' },
                     maxItems: { description: 'Maximum number of items — add button hidden once limit is reached.' },
                     label: { description: 'Section label shown above the list; add button is placed inline with it.' },

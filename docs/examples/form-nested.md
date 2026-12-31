@@ -52,8 +52,8 @@ export default function QuoteForm() {
       <Input type="email" name="contacts.1.email" label="Alternate contact - Email" />
 
       {/* ── Quote lines (dynamic array with Repeat) ──────── */}
-      <Repeat name="items" defaultLength={3} label="Quote lines">
-        {(index) => (
+      <Repeat name="items" minItems={3} label="Quote lines">
+        {({ index }) => (
           <div key={index} style={{ display: 'grid', gridTemplateColumns: '3fr 1fr 1fr', gap: 8 }}>
             <Input
               name={`items.${index}.description`}
@@ -148,4 +148,4 @@ function calculateTotal(items: any[] = []) {
 
 **Sparse arrays:** if the user fills only `items.0` and `items.2` (leaving `items.1` empty), Firebase saves only non-null values. On reload, `items.1` will be `undefined`. Handle this in `onLoad` if normalisation is needed.
 
-**Repeat with variable length:** `defaultLength` is only the initial number of rows. The user can add/remove rows — the final value is an array of variable length.
+**Repeat with variable length:** `minItems` is the initial number of rows (and the rows that cannot be removed). The user can add/remove rows — the final value is an array of variable length.

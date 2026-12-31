@@ -318,6 +318,12 @@ export interface I18nDict {
         createPlaceholder: string;
         remove:            string;
     };
+    /** CR-098: the buttons of `Repeat` (`removeItem` with `{index}`, the number of the row). */
+    repeat: {
+        add:        string;
+        addItem:    string;
+        removeItem: string;
+    };
     iconPicker: {
         title:             string;
         choose:            string;

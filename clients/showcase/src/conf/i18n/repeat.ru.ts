@@ -77,7 +77,7 @@ export default defineLocaleMessages({
                     onAdd: { description: 'Vyzyvaetsya posle dobavleniya elementa.' },
                     onRemove: { description: 'Vyzyvaetsya posle udaleniya elementa.' },
                     className: { description: 'CSS-klassy kornevoy obertki.' },
-                    layout: { description: 'horizontal — pronumerovannaya karta na element; inline — kompaktnaya stroka na element.' },
+                    layout: { description: 'horizontal — pronumerovannaya karta na element; vertical — karta s polyami v stolbec i knopkoy udaleniya v uglu; inline — kompaktnaya stroka na element.' },
                     minItems: { description: 'Minimalnoe kolichestvo elementov — knopka udaleniya skryta dlya pervykh N elementov.' },
                     maxItems: { description: 'Maksimalnoe kolichestvo elementov — knopka dobavleniya skryta pri dostizhenii limita.' },
                     label: { description: 'Metka razdela nad spiskom; knopka dobavleniya razmeshchaetsya inline.' },

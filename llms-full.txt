@@ -547,8 +547,8 @@ l'intestazione sticky, nome e conteggio).
   <Input name="title" label="Titolo" required />
   <Input name="price" label="Prezzo" type="number" />
   <Input name="address.city" label="Città" />      {/* oggetto annidato */}
-  <Repeat name="tags" defaultLength={1}>
-    {(i) => <Input name={`tags.${i}`} label={`Tag ${i+1}`} />}
+  <Repeat name="tags" minItems={1}>                {/* array di oggetti: tags.0.label, tags.1.label… */}
+    <Input name="label" label="Tag" />
   </Repeat>
 </Form>
 ```
@@ -817,31 +817,38 @@ Quando `commands` e presente, `CodeEditor` apre internamente `ContextMenu` sul t
 
 ### Repeat — array dinamici
 ```tsx
-<Repeat name="items" defaultLength={3} minItems={1} maxItems={10} label="Elementi" layout="vertical" readOnly>
+<Repeat name="items" minItems={1} maxItems={10} label="Elementi" layout="vertical">
   {({ index, record, records, remove }) => (
     <>
-      <Input name={`items.${index}.name`} label="Nome" />
-      <UploadImage name={`items.${index}.photo`} label="Foto" />
+      <Input name="name" label={`Nome ${index + 1}`} />
+      <UploadImage name="photo" label="Foto" />
     </>
   )}
 </Repeat>
 ```
 
-I nomi dei campi di una riga si scrivono completi (`items.${index}.name`) o relativi alla riga (`name`): valgono entrambi (CR-140).
+- Ogni riga è un oggetto (`items.0.name`, `items.1.name`…): un array di valori semplici (`tags.0`) non è supportato.
+- I nomi dei campi di una riga si scrivono relativi alla riga (`name`) o completi (`items.${index}.name`): valgono
+  entrambi (CR-140).
+- `children` è un nodo o una funzione che riceve `{ index, record, records, remove }`, non l'indice da solo.
+- Le righe iniziali sono `minItems` (vuote, non rimovibili); quelle di `defaultValues` del `Form` si mostrano tutte.
+- Layout: `horizontal` (default, intestazione con numero e rimozione), `vertical` (campi in colonna, rimozione
+  nell'angolo), `inline` (campi e rimozione su una riga).
+- Accessibilità (CR-098): i pulsanti di rimozione si chiamano "Rimuovi elemento N", quello di aggiunta a icona
+  "Aggiungi elemento" (namespace i18n `repeat`: `add`, `addItem`, `removeItem` con `{index}`).
 
 | Prop | Tipo | Note |
 |---|---|---|
 | `name` | `string` (required) | |
 | `children` | `ReactNode \| ((args) => ReactNode)` | Render prop con `{ index, record, records, remove }` |
-| `defaultLength` | `number` | Righe iniziali |
-| `minItems` / `maxItems` | `number` | Min/max righe |
-| `layout` | `'vertical' \| 'horizontal' \| 'inline'` | |
+| `minItems` / `maxItems` | `number` | Min/max righe; `minItems` sono anche le righe iniziali |
+| `layout` | `'vertical' \| 'horizontal' \| 'inline'` | Default `horizontal` |
 | `label` | `string` | Etichetta gruppo |
 | `labelPosition` | `'top' \| 'bottom'` | |
 | `hideRemoveButton` | `boolean` | Nascondi rimozione |
 | `readOnly` | `boolean` | Sola lettura |
 | `onChange` | `FieldOnChange` | |
-| `onAdd` / `onRemove` | `(records) => void` | Callback aggiunta/rimozione |
+| `onAdd` / `onRemove` | `(records) => void` / `(index) => void` | Callback aggiunta/rimozione |
 
 ### Prompt — campo AI-potenziato
 ```tsx

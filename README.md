@@ -165,8 +165,9 @@ export default function UserForm() {
 <Input name="address.zip" label="ZIP" />
 
 // Dynamic arrays with Repeat
-<Repeat name="items" defaultLength={3}>
-  {(index) => <Input name={`items.${index}.name`} label={`Item ${index + 1}`} />}
+// Each row is an object (items.0.name, items.1.name…); names are relative to the row
+<Repeat name="items" minItems={3}>
+  {({ index }) => <Input name="name" label={`Item ${index + 1}`} />}
 </Repeat>
 ```
 

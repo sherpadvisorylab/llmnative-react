@@ -224,6 +224,11 @@ export const ru: I18nDict = {
         createPlaceholder: 'Введите или нажмите Enter, чтобы создать...',
         remove: 'Удалить',
     },
+    repeat: {
+        add: 'Добавить',
+        addItem: 'Добавить элемент',
+        removeItem: 'Удалить элемент {index}',
+    },
     iconPicker: {
         title: 'Выберите иконку',
         choose: 'Выберите иконку',
